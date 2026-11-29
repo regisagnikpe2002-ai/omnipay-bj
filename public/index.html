@@ -3735,15 +3735,16 @@ function openIO(m){if(m==='in'){return openDep()}if(m==='pd')m='in';ioMode=m;$('
   $('io_l').textContent=m==='in'?'Numéro Mobile Money qui paie':'Numéro Mobile Money';
   $('io_accw').classList.remove('hide');$('io_savw').classList.add('hide');if(m==='out')loadSav();
   $('tIn').style.borderColor=m==='in'?'var(--mint)':'var(--line)';$('tOut').style.borderColor=m==='out'?'var(--mint)':'var(--line)';show('io')}
-async function depPoll(ref,n){if(n>24){return msg('io_msg','Toujours en attente. Votre solde sera crédité dès la confirmation de l\'opérateur.',true)}
-  try{var r=await api('/api/cashin/'+ref);
+async function depPoll(ref,n,vp){if(n>24){return msg('io_msg','Toujours en attente. Votre solde sera crédité dès la confirmation de l\'opérateur.',true)}
+  try{var r=await api((vp?'/api/payments/deposit/':'/api/cashin/')+ref);
     if(r.status==='completed'){await refresh();return msg('io_msg','Dépôt reçu : votre solde est crédité.',true)}
     if(r.status==='failed')return msg('io_msg','Dépôt refusé ou annulé. Aucun montant n\'a été débité chez nous.')}catch(e){}
-  setTimeout(function(){depPoll(ref,n+1)},5000)}
+  setTimeout(function(){depPoll(ref,n+1,vp)},5000)}
 async function doIO(){
   const am=parseInt($('io_am').value,10);if(!(am>0))return msg('io_msg','Montant invalide.');
   try{
-    if(ioMode==='in'){let ph=$('io_acc').value.replace(/\D/g,'');if(ph.length<8)return msg('io_msg','Entrez le numéro Mobile Money qui paie.');if(!ph.startsWith('229'))ph='229'+ph;const d=await api('/api/cashin',{body:{amount:am,phone:ph,provider:$('io_ch').value}});msg('io_msg',d.message||'Demande envoyée.',true);if(d.reference)setTimeout(function(){depPoll(d.reference,0)},4000)}
+    if(ioMode==='in'){let ph=$('io_acc').value.replace(/\D/g,'');if(ph.length<8)return msg('io_msg','Entrez le numéro Mobile Money qui paie.');if(!ph.startsWith('229'))ph='229'+ph;let viaPay=false;try{const mm=await api('/api/payments/methods');viaPay=!!(mm.deposit&&mm.deposit.enabled)}catch(e){}
+      const d=viaPay?await api('/api/payments/deposit',{body:{amount:am,phone:ph,provider:$('io_ch').value}}):await api('/api/cashin',{body:{amount:am,phone:ph,provider:$('io_ch').value}});msg('io_msg',d.message||'Demande envoyée.',true);if(d.reference)setTimeout(function(){depPoll(d.reference,0,viaPay)},4000)}
     else{const sv=$('io_sav').value,ph=$('io_acc').value.trim();if(!sv&&!ph)return msg('io_msg','Renseignez le numéro Mobile Money.');
       if(!confirm(`Retirer ${fmt(am)} vers ${sv?$('io_sav').selectedOptions[0].textContent:ph} ? (+50 FCFA de commission)`))return;
       const d=await api('/wallet/withdraw',{body:sv?(sv.startsWith('L:')?{amount:am,linkedId:sv.slice(2)}:{amount:am,operatorId:sv}):{amount:am,phone:ph,operator:$('io_ch').value}});msg('io_msg',d.message||'Demande enregistrée.',true);await refresh()}
