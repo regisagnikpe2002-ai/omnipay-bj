@@ -72,9 +72,9 @@ router.get("/", async (req, res) => {
       return { on: process.env.AUTO_PAYOUT === "on", approvalXof: Number(process.env.APPROVAL_XOF) || 200000, dayCapXof: Number(process.env.AUTO_PAYOUT_DAY_MAX_XOF) || 1000000, retryMax: Number(process.env.AUTO_RETRY_MAX) || 3, ...a };
     }, null);
     const refusals = await safe(() => q`SELECT created_at AS at, type, coalesce(provider,'') AS provider, amount::float AS amount,
-        left(coalesce(metadata->>'fedapayReason', metadata->'payout'->>'detail', metadata->'payout'->>'result', ''), 160) AS reason
+        left(coalesce(metadata->>'failReason', metadata->>'fedapayReason', metadata->'payout'->>'detail', metadata->'payout'->>'result', ''), 160) AS reason
       FROM transactions WHERE created_at > now() - interval '3 days'
-        AND ((type = 'deposit' AND provider = 'fedapay' AND status = 'failed') OR (type = 'withdrawal' AND metadata->'payout'->>'result' IN ('refused','unavailable')))
+        AND ((type = 'deposit' AND provider IN ('fedapay','feexpay') AND status = 'failed') OR (type = 'withdrawal' AND metadata->'payout'->>'result' IN ('refused','unavailable')))
       ORDER BY created_at DESC LIMIT 8`, []);
     const alerts = [];
     if (auto && auto.on && auto.parked > 0) alerts.push(`${auto.parked} retrait(s) automatique(s) abandonné(s) après plusieurs essais : à traiter à la main.`);

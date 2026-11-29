@@ -149,7 +149,8 @@ async function startDeposit(userId, b, extraMeta) {
     clearTimeout(to); body = await r.json().catch(() => null);
   } catch (e) { console.error("CASHIN_NET", e.message); }
   if (!r || !r.ok) {
-    await q`UPDATE transactions SET status = 'failed' WHERE provider_ref = ${ref} AND provider = 'feexpay'`;
+    const why = ("refusé" + (r ? " (" + r.status + ")" : " (réseau)") + (body && (body.message || body.error) ? " : " + String(body.message || body.error) : "")).slice(0, 140);
+    await q`UPDATE transactions SET status = 'failed', metadata = coalesce(metadata,'{}'::jsonb) || ${JSON.stringify({ failReason: why })}::jsonb WHERE provider_ref = ${ref} AND provider = 'feexpay'`;
     console.error("CASHIN_REFUSED", provider, r && r.status, JSON.stringify(body || {}).slice(0, 160)); // jamais de clé ni de numéro
     return { s: 400, body: { error: "La demande a été refusée (numéro, montant ou service indisponible)." } };
   }

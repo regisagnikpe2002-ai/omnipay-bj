@@ -176,6 +176,10 @@ router.get("/routes", adminOnly, async (req, res) => {
       : route === "fedapay" ? (() => { const fp = require("../providers/fedapay.js"); const live = fp.ready() && (fp.env() === "live" || on("FEDAPAY_SANDBOX_PAYOUTS"));
           return live ? { ok: true, note: "FedaPay prêt (retraits automatiques, plafond " + fp.cap() + " F)." } : { ok: false, note: fp.ready() ? "FedaPay en mode test : aucun argent réel." : "FedaPay : clé absente." }; })()
       : route === "pawapay" ? (() => { const pw = require("../providers/pawapay.js"); return pw.ready() && (pw.env() === "live" || on("PAWAPAY_SANDBOX_PAYOUTS")) ? { ok: true, note: "PawaPay prêt." } : { ok: false, note: "PawaPay non prêt (clé absente ou mode test)." }; })()
+      : route === "feexpay" ? (() => { const k = String(process.env.FEEXPAY_API_KEY || "").trim();
+          if (!k || !process.env.FEEXPAY_SHOP_ID) return { ok: false, note: "Clé ou ID boutique absent(e)." };
+          if (/^testkey/i.test(k) && !on("FEEXPAY_ALLOW_SANDBOX")) return { ok: false, note: "Clé de test : aucun argent réel (retraits manuels)." };
+          return { ok: true, note: "Prêt (retraits automatiques, plafond " + (Number(process.env.FEEXPAY_PAYOUT_MAX_XOF) > 0 ? Number(process.env.FEEXPAY_PAYOUT_MAX_XOF) : 50000) + " F)." }; })()
       : { ok: false, note: "API non encore fournie." };
     const operators = ["mtn", "moov", "celtiis"].map((op) => { const route = po.routeFor(op); return { operator: op, route, ...ready(route) }; });
     let accounts = [];
