@@ -237,6 +237,17 @@ body.lg #demo{display:block}
 /* OMNITRADE */
 .ottabs{display:flex;gap:6px;margin:12px 0;overflow-x:auto}.ottab{width:auto;margin:0;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-weight:600;white-space:nowrap}
 .ottab.on{background:linear-gradient(160deg,#17c98f,#0f9d73);color:#fff;border-color:transparent}
+/* Écran Crypto : nouvelle maquette (apparence seulement, mêmes fonctions) */
+#ex .xh{border-radius:20px;padding:16px;margin:4px 0 14px;background:linear-gradient(145deg,#0f3d33,#17c98f 140%);color:#fff;box-shadow:0 10px 26px rgba(15,157,115,.22)}
+#ex .xh h1{margin:0 0 12px;font-size:22px;color:#fff}#ex .xh h1 span{display:block;font-size:14px;font-weight:600;opacity:.85;margin-top:2px}
+#ex .xflow{display:flex;align-items:center;gap:6px;margin:0 0 12px}#ex .xflow>div{flex:1;background:rgba(255,255,255,.14);border-radius:14px;padding:8px 6px;text-align:center;line-height:1.2}
+#ex .xflow i{font-style:normal;font-size:20px;display:block}#ex .xflow b{font-size:13px;display:block}#ex .xflow small{font-size:10.5px;opacity:.8;display:block}#ex .xflow em{font-style:normal;opacity:.8}
+#ex .xh .mkbox{background:rgba(255,255,255,.12);border:0;color:#fff;margin:0!important;border-radius:14px}#ex .xh .sub{color:rgba(255,255,255,.85);margin:0!important}
+#ex .xseg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}#ex .xg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px}
+#ex .xl{display:block;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;opacity:.75;margin:2px 4px 6px}
+#ex .xb{display:grid;grid-template-columns:1fr 1fr;gap:6px}#ex .xb .ottab{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px;padding:8px 4px;font-size:13px}#ex .xb .ottab i{font-style:normal;font-size:18px}
+#ex .xhist{grid-column:1/-1;border-radius:12px;padding:10px;text-align:center}
+
 .otr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .otr b{display:block}.otr small{color:var(--mut)}.otr .pr{text-align:right;font-weight:800}
 .up{color:#d64545}.dn{color:#1a9d63}
@@ -1009,9 +1020,14 @@ curl -X POST https://www.omnipay-bj.com/api/v1/payment-requests \
   </section>
 
   <section id="ex" class="card hide">
-    <h1>Crypto</h1><p class="sub">Achetez, vendez et dépensez vos cryptos directement dans OMNIPAY. Vendre une crypto crédite votre solde FCFA, utilisable partout dans l'application.</p>
-    <div id="ex_bal"></div>
-    <div class="ottabs"><button class="ottab on" data-t="b" onclick="exTab('b')">Acheter</button><button class="ottab" data-t="s" onclick="exTab('s')">Vendre</button><button class="ottab" data-t="d" onclick="exTab('d')">Déposer</button><button class="ottab" data-t="w" onclick="exTab('w')">Retirer</button><button class="ottab" data-t="h" onclick="exTab('h')">Historique</button></div>
+    <div class="xh"><h1>Crypto <span>via Mobile Money</span></h1>
+      <div class="xflow" aria-label="Parcours"><div><i>📱</i><b>MoMo</b><small>MTN · Moov · Celtiis</small></div><em>→</em><div><i>💰</i><b>Solde FCFA</b><small>instantané</small></div><em>→</em><div><i>🪙</i><b>Crypto</b><small>USDT · BTC · ETH</small></div></div>
+      <div id="ex_bal"></div></div>
+    <div class="xseg">
+      <div class="xg"><span class="xl">⬇ Dépôt</span><div class="xb"><button class="ottab on" data-t="b" onclick="exTab('b')"><i>🛒</i>Acheter</button><button class="ottab" data-t="d" onclick="exTab('d')"><i>📥</i>Recevoir</button></div></div>
+      <div class="xg"><span class="xl">⬆ Retrait</span><div class="xb"><button class="ottab" data-t="s" onclick="exTab('s')"><i>💱</i>Vendre</button><button class="ottab" data-t="w" onclick="exTab('w')"><i>📤</i>Envoyer</button></div></div>
+      <button class="ottab xhist" data-t="h" onclick="exTab('h')">🕘 Historique</button>
+    </div>
     <div id="ex_body"></div>
     <div id="ex_msg" class="msg"></div>
     <button class="lnk" onclick="openConv()">Calculateur de conversion</button>
