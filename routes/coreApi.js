@@ -21,6 +21,7 @@ const clean = (v, n) => String(v == null ? "" : v).replace(/[<>]/g, "").trim().s
 const refOf = (id) => "OMP-R" + String(id).replace(/-/g, "").slice(0, 10).toUpperCase();
 const newKey = () => "opk_live_" + Array.from(crypto.randomBytes(40), (b) => B62[b % 62]).join("");
 const newToken = () => Array.from(crypto.randomBytes(10), (b) => ALPHA[b % ALPHA.length]).join("");
+const mw = require("../lib/merchantWebhook.js");
 const KEY_RE = /^opk_live_[A-Za-z0-9]{40}$/;
 
 let ready = null;
@@ -91,14 +92,14 @@ async function keyAuth(req, res, next) {
     const r = await sql()`SELECT id, user_id FROM api_keys WHERE key_hash = ${sha(raw)} AND revoked_at IS NULL`;
     if (!r.length) return res.status(401).json({ error: "Clé API manquante ou invalide.", code: "invalid_key" });
     if (limited(r[0].id)) return res.status(429).json({ error: `Limite : ${RATE} requêtes par minute.`, code: "rate_limited" });
-    req.apiUser = r[0].user_id;
+    req.apiUser = r[0].user_id; req.apiKeyHash = sha(raw);
     sql()`UPDATE api_keys SET last_used_at = now() WHERE id = ${r[0].id}::uuid AND (last_used_at IS NULL OR last_used_at < now() - interval '1 minute')`.catch(() => {});
     next();
   } catch (e) { console.error("API_V1_AUTH", e.message); res.status(500).json({ error: "Erreur serveur." }); }
 }
 
 router.get("/", (req, res) => res.json({ name: "OMNIPAY API", version: "v1", currency: "XOF", auth: "Authorization: Bearer opk_live_…  (ou en-tête x-api-key)",
-  endpoints: ["GET /api/v1/balance", "GET /api/v1/transactions?limit=20", "POST /api/v1/payment-requests {amount,note,hours}", "GET /api/v1/payment-requests/:token"],
+  endpoints: ["GET /api/v1/balance", "GET /api/v1/transactions?limit=20", "POST /api/v1/payment-requests {amount,note,hours,reference,callbackUrl,returnUrl}", "GET /api/v1/payment-requests/:token"],
   limits: { requestsPerMinute: RATE, minAmount: MIN, maxAmount: MAX() }, note: "Une clé ne peut pas envoyer ni retirer de l'argent." }));
 
 router.get("/balance", keyAuth, async (req, res) => {
@@ -123,21 +124,31 @@ router.get("/transactions", keyAuth, async (req, res) => {
 
 router.post("/payment-requests", keyAuth, async (req, res) => {
   try {
+    await mw.ensureCols();
     const raw = req.body?.amount;
     const amount = raw == null || raw === "" ? null : Math.floor(Number(raw));
     if (amount !== null && (!Number.isFinite(amount) || amount < MIN || amount > MAX())) return res.status(400).json({ error: `Montant entre ${MIN} et ${MAX()} FCFA.` });
     const hours = Math.min(168, Math.max(1, Math.floor(Number(req.body?.hours)) || 24));
     const note = clean(req.body?.note, 60) || null;
-    const q = sql();
+    const reference = clean(req.body?.reference, 60) || null;
+    const callbackUrl = req.body?.callbackUrl ? mw.safeUrl(req.body.callbackUrl) : null;
+    if (req.body?.callbackUrl && !callbackUrl) return res.status(400).json({ error: "callbackUrl doit être une adresse https publique." });
+    const returnUrl = req.body?.returnUrl ? mw.safeUrl(req.body.returnUrl) : null;
+    if (req.body?.returnUrl && !returnUrl) return res.status(400).json({ error: "returnUrl doit être une adresse https publique." });
+    const q = sql(), base = (process.env.PUBLIC_BASE_URL || "https://www.omnipay-bj.com").replace(/\/$/, "");
+    // Même référence (n° de commande) = même demande : jamais de doublon si OMNIMARKET relance l'appel.
+    if (reference) {
+      const ex = (await q`SELECT token, amount, note, expires_at, status FROM pay_requests WHERE owner_id = ${req.apiUser}::uuid AND reference = ${reference}`)[0];
+      if (ex) return res.status(200).json({ token: ex.token, reference, amount: ex.amount, note: ex.note, status: ex.status, expiresAt: ex.expires_at, link: `${base}/?pay=${ex.token}`, existing: true });
+    }
     const open = (await q`SELECT count(*)::int AS n FROM pay_requests WHERE owner_id = ${req.apiUser}::uuid AND status = 'open' AND (expires_at IS NULL OR expires_at > now())`)[0].n;
     if (open >= 30) return res.status(429).json({ error: "Trop de demandes ouvertes (30)." });
     for (let i = 0; i < 5; i++) {
       const token = newToken();
-      const r = await q`INSERT INTO pay_requests (token, owner_id, amount, note, expires_at)
-        VALUES (${token}, ${req.apiUser}::uuid, ${amount}, ${note}, ${new Date(Date.now() + hours * 3600e3).toISOString()}::timestamptz)
+      const r = await q`INSERT INTO pay_requests (token, owner_id, amount, note, expires_at, reference, callback_url, return_url, webhook_key)
+        VALUES (${token}, ${req.apiUser}::uuid, ${amount}, ${note}, ${new Date(Date.now() + hours * 3600e3).toISOString()}::timestamptz, ${reference}, ${callbackUrl}, ${returnUrl}, ${callbackUrl ? req.apiKeyHash : null})
         ON CONFLICT DO NOTHING RETURNING token, expires_at`;
-      if (r.length) return res.status(201).json({ token: r[0].token, amount, note, expiresAt: r[0].expires_at,
-        link: `${(process.env.PUBLIC_BASE_URL || "https://www.omnipay-bj.com").replace(/\/$/, "")}/?pay=${r[0].token}` });
+      if (r.length) return res.status(201).json({ token: r[0].token, reference, amount, note, expiresAt: r[0].expires_at, link: `${base}/?pay=${r[0].token}` });
     }
     res.status(500).json({ error: "Erreur serveur." });
   } catch (e) { console.error("API_V1_PR", e.message); res.status(500).json({ error: "Erreur serveur." }); }
@@ -146,11 +157,12 @@ router.post("/payment-requests", keyAuth, async (req, res) => {
 router.get("/payment-requests/:token", keyAuth, async (req, res) => {
   try {
     if (!TOKEN_RE.test(req.params.token)) return res.status(400).json({ error: "Jeton invalide." });
-    const r = (await sql()`SELECT token, amount, note, status, expires_at, paid_at, pay_count,
+    await mw.ensureCols();
+    const r = (await sql()`SELECT token, reference, webhook_status, amount, note, status, expires_at, paid_at, pay_count,
       (status = 'open' AND expires_at IS NOT NULL AND expires_at <= now()) AS expired
       FROM pay_requests WHERE token = ${req.params.token} AND owner_id = ${req.apiUser}::uuid`)[0];
     if (!r) return res.status(404).json({ error: "Demande introuvable." });
-    res.json({ token: r.token, amount: r.amount, note: r.note, status: r.expired ? "expired" : r.status, expiresAt: r.expires_at, paidAt: r.paid_at, payCount: r.pay_count });
+    res.json({ token: r.token, reference: r.reference, webhookStatus: r.webhook_status, amount: r.amount, note: r.note, status: r.expired ? "expired" : r.status, expiresAt: r.expires_at, paidAt: r.paid_at, payCount: r.pay_count });
   } catch (e) { console.error("API_V1_PRG", e.message); res.status(500).json({ error: "Erreur serveur." }); }
 });
 

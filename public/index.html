@@ -3873,6 +3873,7 @@ function shareRc(){if(!rcLast)return;window.open('https://wa.me/?text='+encodeUR
 /* ===== Demander un paiement ===== */
 function reqLink(){const p=String((S.user&&S.user.phone)||'').trim(),a=parseInt($('rq_am').value,10),n=$('rq_note').value.trim().slice(0,60);
   if(!p||!(a>0))return '';return location.origin+'/?to='+encodeURIComponent(p)+'&amt='+a+(n?'&note='+encodeURIComponent(n):'')}
+var pqRet='';
 async function loadReqs(){try{const d=await api('/api/pay/mine');const st={open:'En attente',paid:'Payée',cancelled:'Annulée'};
   $('rq_list').innerHTML=d.requests.length?d.requests.slice(0,10).map(r=>{const state=r.expired?'Expirée':(st[r.status]||r.status);const open=r.status==='open'&&!r.expired;
    return `<div class="tx"><div>${r.amount?fmt(r.amount):'Montant libre'} · ${escH(state)}<small>${escH(r.note||'')}${r.amount==null?' · '+r.pay_count+' paiement(s)':''} · ${escH(r.token)}</small></div>${open?`<button class="sec" style="width:auto;margin:0" onclick="cancelReq('${r.token}')">Annuler</button>`:''}</div>`}).join(''):'<p class="sub">Aucune demande.</p>'}catch(e){$('rq_list').innerHTML=''}}
@@ -3889,12 +3890,12 @@ async function makeReusable(){const n=$('rq_note').value.trim().slice(0,60);
 (function(){try{const t=new URLSearchParams(location.search).get('pay');if(t&&/^[A-Za-z0-9]{10}$/.test(t)){LS.set('omnipayPay',t.toUpperCase());history.replaceState(null,'',location.pathname)}}catch(e){}})();
 let pqTok='',pqOpen=false;
 async function applyPendingPay(){const t=LS.get('omnipayPay');if(!t)return;LS.del('omnipayPay');pqTok=t;$('pq_msg').className='msg';$('pq_box').innerHTML='';
-  try{const d=await api('/api/pay/'+t);pqOpen=d.state==='open';
+  try{const d=await api('/api/pay/'+t);pqOpen=d.state==='open';pqRet=d.returnUrl||'';
    $('pq_box').innerHTML=`<div class="tx"><div>Bénéficiaire</div><b>${escH(d.to)}</b></div>`+(d.amount?`<div class="tx"><div>Montant</div><b>${fmt(d.amount)}</b></div>`:'')+`<div class="tx"><div>Commission</div><b>${fmt(d.fee)}</b></div>`+(d.note?`<div class="tx"><div>Libellé</div><b>${escH(d.note)}</b></div>`:'')+(pqOpen?'':`<p class="sub">Cette demande est ${d.state==='paid'?'déjà payée':d.state==='cancelled'?'annulée':'expirée'}.</p>`);
    const free=pqOpen&&!d.amount;$('pq_am').classList.toggle('hide',!free);$('pq_al').classList.toggle('hide',!free);$('pq_go').classList.toggle('hide',!pqOpen);show('payq')}
   catch(e){toast(e.message)}}
 async function payReq(){if(!pqTok||!pqOpen)return;const a=parseInt($('pq_am').value,10);if(!confirm('Confirmer le paiement ?'))return;
-  try{const d=await api('/api/pay/'+pqTok+'/pay',{body:$('pq_am').classList.contains('hide')?{}:{amount:a}});pqOpen=false;$('pq_go').classList.add('hide');msg('pq_msg',d.message+' Reçu : '+d.receiptRef,true);refresh().catch(()=>{})}
+  try{const d=await api('/api/pay/'+pqTok+'/pay',{body:$('pq_am').classList.contains('hide')?{}:{amount:a}});pqOpen=false;$('pq_go').classList.add('hide');msg('pq_msg',d.message+' Reçu : '+d.receiptRef,true);refresh().catch(()=>{});if(pqRet&&/^https:\/\//.test(pqRet))setTimeout(function(){location.href=pqRet},2500)}
   catch(e){msg('pq_msg',e.message)}}
 function copyReq(){const l=$('rq_link').value;(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>msg('rq_msg','Lien copié.',true)).catch(()=>{$('rq_link').select();msg('rq_msg','Copiez le lien ci-dessus.',true)})}
 function shareReq(){const l=$('rq_link').value;if(l)window.open('https://wa.me/?text='+encodeURIComponent('Paiement OMNIPAY : '+l),'_blank','noopener')}

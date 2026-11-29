@@ -73,11 +73,12 @@ router.get("/:token", async (req, res) => {
     await ensure();
     const t = String(req.params.token || "").toUpperCase();
     if (!TOKEN_RE.test(t)) return res.status(400).json({ error: "Lien de paiement invalide." });
-    const r = await sql()`SELECT p.amount, p.note, p.status, p.expires_at, u.first_name, u.last_name FROM pay_requests p JOIN users u ON u.id = p.owner_id WHERE p.token = ${t}`;
+    await require("../lib/merchantWebhook.js").ensureCols();
+    const r = await sql()`SELECT p.return_url, p.amount, p.note, p.status, p.expires_at, u.first_name, u.last_name FROM pay_requests p JOIN users u ON u.id = p.owner_id WHERE p.token = ${t}`;
     if (!r.length) return res.status(404).json({ error: "Lien de paiement introuvable." });
     const x = r[0], expired = x.expires_at && new Date(x.expires_at) <= new Date();
     const state = x.status !== "open" ? x.status : expired ? "expired" : "open";
-    res.json({ to: maskName(x.first_name, x.last_name), amount: x.amount, note: x.note, state, fee: COMMISSION });
+    res.json({ to: maskName(x.first_name, x.last_name), amount: x.amount, note: x.note, state, fee: COMMISSION, returnUrl: x.return_url || null });
   } catch (e) { console.error("PAY_VIEW", e.message); res.status(500).json({ error: "Erreur serveur." }); }
 });
 
@@ -115,6 +116,7 @@ router.post("/:token/pay", requireAuth, async (req, res) => {
       if (w.length && Number(w[0].balance) < total) return res.status(400).json({ error: `Solde insuffisant (montant + ${COMMISSION} FCFA de commission).` });
       return res.status(409).json({ error: "Cette demande vient d'être réglée ou n'est plus valable." });
     }
+    try { require("../lib/merchantWebhook.js").notify(t, { amount, receiptRef: refOf(rows[0].tx_id) }); } catch (_) {}
     res.json({ message: "Paiement effectué.", newBalance: Number(rows[0].balance).toFixed(2), receiptRef: refOf(rows[0].tx_id) });
   } catch (e) { console.error("PAY_PAY", e.message); res.status(500).json({ error: "Erreur serveur lors du paiement." }); }
 });
