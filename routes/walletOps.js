@@ -194,7 +194,8 @@ router.post("/wallet/withdraw", requireAuth, async (req, res) => {
     let gateReview = false, gateId = null;
     try {
       const gate = require("../services/paymentSafetyGate.js");
-      const bal = (await q`SELECT balance FROM wallets WHERE user_id = ${req.user.userId}::uuid`)[0]?.balance;
+      await require("../lib/opBalances").ensure();
+      const bal = (await q`SELECT w.balance - coalesce((SELECT sum(o.balance) FROM wallet_op_balances o WHERE o.wallet_id = w.id AND o.operator <> ${operator}), 0) AS balance FROM wallets w WHERE w.user_id = ${req.user.userId}::uuid`)[0]?.balance;
       const dec = await gate.evaluate({ userId: String(req.user.userId), rail: operator, destination: phone, amountXof: amount, feesXof: COMMISSION, idempotencyKey: key,
         availableBalanceXof: bal == null ? null : Number(bal), perTransactionLimitXof: MAX_OUT, manualReviewAboveXof: approvalXof(),
         verifiedBeneficiaryRequired: Boolean(guard && guard.requireLinked()), beneficiaryVerified: viaLinked });
@@ -203,11 +204,17 @@ router.post("/wallet/withdraw", requireAuth, async (req, res) => {
       gateReview = dec.decision === "REVIEW";
     } catch (e) { if (e && e.code !== "MODULE_NOT_FOUND") { console.error("SAFETY_GATE", e.message); return res.status(503).json({ error: "Contrôle de sécurité indisponible. Réessayez dans un instant." }); } }
     // Débit + écriture du retrait + commission : tout ou rien, solde vérifié dans la même requête.
+    await require("../lib/opBalances").ensure();
     const rows = await q`
-      WITH w AS (UPDATE wallets SET balance = balance - ${total}, updated_at = now()
-                 WHERE user_id = ${req.user.userId} AND balance >= ${total} RETURNING id, balance),
-      t AS (INSERT INTO transactions (wallet_id, type, amount, balance_after, status, provider, provider_ref, idempotency_key)
-            SELECT w.id, 'withdrawal', ${amount}, w.balance, 'pending', ${operator}, ${phone}, ${key} FROM w RETURNING id),
+      WITH s AS (SELECT o.balance FROM wallet_op_balances o JOIN wallets x ON x.id = o.wallet_id WHERE x.user_id = ${req.user.userId}::uuid AND o.operator = ${operator}),
+      w AS (UPDATE wallets SET balance = balance - ${total}, updated_at = now()
+                 WHERE user_id = ${req.user.userId} AND balance >= ${total}
+                   AND balance - ${total} >= coalesce((SELECT sum(o.balance) FROM wallet_op_balances o WHERE o.wallet_id = wallets.id AND o.operator <> ${operator}), 0)
+                 RETURNING id, balance),
+      o AS (UPDATE wallet_op_balances SET balance = wallet_op_balances.balance - least(wallet_op_balances.balance, ${total}), updated_at = now() FROM w WHERE wallet_op_balances.wallet_id = w.id AND wallet_op_balances.operator = ${operator} RETURNING 1),
+      t AS (INSERT INTO transactions (wallet_id, type, amount, balance_after, status, provider, provider_ref, idempotency_key, metadata)
+            SELECT w.id, 'withdrawal', ${amount}, w.balance, 'pending', ${operator}, ${phone}, ${key},
+                   jsonb_build_object('opOperator', ${operator}::text, 'opTaken', coalesce(least((SELECT balance FROM s), ${total}::numeric), 0)) FROM w RETURNING id),
       c AS (INSERT INTO transactions (wallet_id, type, amount, balance_after, status, provider, idempotency_key)
             SELECT w.id, 'commission', ${COMMISSION}, w.balance, 'completed', 'internal', ${key + "-fee"} FROM w RETURNING id)
       SELECT t.id AS tx_id, w.balance FROM w, t`;
@@ -289,14 +296,17 @@ router.get("/api/ops/stuck", adminOnly, async (req, res) => {
 
 // Remboursement atomique d'UN retrait : montant (+ commission si includeFee). Rejouer = refusé (409).
 async function refundOne(id, includeFee, note) {
+  await require("../lib/opBalances").ensure();
   return sql()`
     WITH t AS (UPDATE transactions SET status = 'refunded', metadata = coalesce(metadata,'{}'::jsonb) || jsonb_build_object('refundedAt', now()::text, 'refundNote', ${note}::text)
-               WHERE id = ${id}::uuid AND type = 'withdrawal' AND status IN ('pending','failed','processing') RETURNING wallet_id, amount, idempotency_key),
+               WHERE id = ${id}::uuid AND type = 'withdrawal' AND status IN ('pending','failed','processing') RETURNING wallet_id, amount, idempotency_key, metadata),
     f AS (UPDATE transactions SET status = 'refunded' FROM t
           WHERE ${includeFee}::boolean AND transactions.idempotency_key = t.idempotency_key || '-fee' AND transactions.type = 'commission' AND transactions.status = 'completed'
           RETURNING transactions.amount AS fee),
     w AS (UPDATE wallets SET balance = balance + t.amount + coalesce((SELECT sum(fee) FROM f),0), updated_at = now()
           FROM t WHERE wallets.id = t.wallet_id RETURNING wallets.id AS wid, wallets.balance, t.amount + coalesce((SELECT sum(fee) FROM f),0) AS refunded),
+    ob AS (UPDATE wallet_op_balances SET balance = wallet_op_balances.balance + least((t.metadata->>'opTaken')::numeric, t.amount + coalesce((SELECT sum(fee) FROM f),0)), updated_at = now()
+           FROM t WHERE wallet_op_balances.wallet_id = t.wallet_id AND wallet_op_balances.operator = t.metadata->>'opOperator' AND coalesce((t.metadata->>'opTaken')::numeric,0) > 0 RETURNING 1),
     r AS (INSERT INTO transactions (wallet_id, type, amount, balance_after, status, provider, provider_ref, idempotency_key)
           SELECT wid, 'refund', refunded, balance, 'completed', 'internal', ${id}::text, ${"refund-" + id}::text FROM w RETURNING id)
     SELECT w.balance, w.refunded FROM w`;

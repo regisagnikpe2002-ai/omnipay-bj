@@ -71,8 +71,11 @@ async function settleDeposit(row) {
     await q`UPDATE transactions SET metadata = coalesce(metadata,'{}'::jsonb) || ${JSON.stringify({ amountMismatch: ev.amount })}::jsonb WHERE id = ${row.id}`;
     console.error("CASHIN_AMOUNT_MISMATCH", row.provider_ref, ev.amount); return { status: "pending" };
   }
-  await q`WITH t AS (SELECT id, wallet_id, amount FROM transactions WHERE id = ${row.id} AND status = 'pending' FOR UPDATE),
-    w AS (UPDATE wallets SET balance = balance + t.amount, updated_at = now() FROM t WHERE wallets.id = t.wallet_id RETURNING wallets.balance, t.id AS tx_id)
+  await require("../lib/opBalances").ensure();
+  await q`WITH t AS (SELECT id, wallet_id, amount, metadata->>'provider' AS op FROM transactions WHERE id = ${row.id} AND status = 'pending' FOR UPDATE),
+    w AS (UPDATE wallets SET balance = balance + t.amount, updated_at = now() FROM t WHERE wallets.id = t.wallet_id RETURNING wallets.balance, t.id AS tx_id),
+    o AS (INSERT INTO wallet_op_balances (wallet_id, operator, balance) SELECT t.wallet_id, t.op, t.amount FROM t JOIN w ON w.tx_id = t.id WHERE t.op IN ('mtn','moov','celtiis')
+          ON CONFLICT (wallet_id, operator) DO UPDATE SET balance = wallet_op_balances.balance + EXCLUDED.balance, updated_at = now())
     UPDATE transactions SET status = 'completed', balance_after = w.balance FROM w WHERE transactions.id = w.tx_id AND transactions.status = 'pending'`;
   notifyApi(row.id, "collect.paid").catch(() => {});
   return { status: "completed" };
@@ -166,6 +169,12 @@ router.get("/terminal/list", requireAuth, async (req, res) => {
       WHERE w.user_id = ${req.user.userId}::uuid AND t.provider IN ('feexpay','fedapay') AND t.type = 'deposit' AND t.metadata->>'terminal' = 'true' ORDER BY t.created_at DESC LIMIT 15`;
     res.json({ sales: rows.map((r) => ({ ...r, phone: "••••" + String(r.phone || "").slice(-4) })) });
   } catch (e) { console.error("CASHIN_TERMINAL", e.message); res.status(500).json({ error: "Erreur serveur." }); }
+});
+
+// Soldes : ancien solde + un solde par opérateur (MTN, Moov, Celtiis).
+router.get("/balances", requireAuth, async (req, res) => {
+  try { res.json(await require("../lib/opBalances").balances(req.user.userId)); }
+  catch (e) { console.error("CASHIN_BALANCES", e.message); res.status(500).json({ error: "Erreur serveur." }); }
 });
 
 // Tableau par opérateur (24 h) : entrées (dépôts réussis) et sorties (retraits non échoués) du client connecté.
