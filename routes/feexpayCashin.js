@@ -144,7 +144,7 @@ async function startDeposit(userId, b, extraMeta) {
   try {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
     r = await fetch(`${BASE()}/api/transactions/public/requesttopay/${provider}`, { method: "POST", signal: ctl.signal,
-      headers: { Authorization: "Bearer " + process.env.FEEXPAY_API_KEY, "Content-Type": "application/json" },
+      headers: { Authorization: "Bearer " + process.env.FEEXPAY_API_KEY, "Content-Type": "application/json", "Idempotency-Key": ref },
       body: JSON.stringify({ phoneNumber: phone, amount, shop: process.env.FEEXPAY_SHOP_ID, first_name: f, last_name: l, description: "Depot OMNIPAY", callback_info: ref }) });
     clearTimeout(to); body = await r.json().catch(() => null);
   } catch (e) { console.error("CASHIN_NET", e.message); }

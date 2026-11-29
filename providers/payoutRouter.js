@@ -118,7 +118,8 @@ async function viaFeexpay({ txId, operator, phone, amount }) {
   try {
     const r = await axios.post(String(process.env.FEEXPAY_BASE || "https://api-v2.feexpay.me").replace(/\/+$/, "") + path,
       { phoneNumber: "229" + d, amount: Math.floor(Number(amount)), shop: process.env.FEEXPAY_SHOP_ID, network: net, motif: "Retrait OMNIPAY", callback_info: String(txId) },
-      { headers: { Authorization: "Bearer " + process.env.FEEXPAY_API_KEY }, timeout: 20000, validateStatus: () => true });
+      { headers: { Authorization: "Bearer " + process.env.FEEXPAY_API_KEY, ...(/^[0-9a-f-]{36}$/i.test(String(txId)) ? { "Idempotency-Key": String(txId) } : {}) }, timeout: 20000, validateStatus: () => true });
+    if (r.status === 409) return { status: "uncertain", detail: "opération déjà en cours chez le prestataire" };
     if (r.status >= 200 && r.status < 300 && r.data && /^(PENDING|SUCCESSFUL)$/i.test(String(r.data.status))) return { status: "sent", detail: "accepté", ref: String(r.data.reference || txId) };
     if (r.status >= 400 && r.status < 500) return { status: "refused", detail: "refusé (" + r.status + ")" };
     return { status: "uncertain", detail: "réponse incertaine (" + r.status + ")" };
