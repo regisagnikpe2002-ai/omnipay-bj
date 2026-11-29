@@ -139,7 +139,7 @@ router.post("/payment-requests", keyAuth, async (req, res) => {
     // Même référence (n° de commande) = même demande : jamais de doublon si OMNIMARKET relance l'appel.
     if (reference) {
       const ex = (await q`SELECT token, amount, note, expires_at, status FROM pay_requests WHERE owner_id = ${req.apiUser}::uuid AND reference = ${reference}`)[0];
-      if (ex) return res.status(200).json({ token: ex.token, reference, amount: ex.amount, note: ex.note, status: ex.status, expiresAt: ex.expires_at, link: `${base}/?pay=${ex.token}`, existing: true });
+      if (ex) return res.status(200).json({ token: ex.token, reference, amount: ex.amount, note: ex.note, status: ex.status, expiresAt: ex.expires_at, link: `${base}/pay.html?t=${ex.token}`, existing: true });
     }
     const open = (await q`SELECT count(*)::int AS n FROM pay_requests WHERE owner_id = ${req.apiUser}::uuid AND status = 'open' AND (expires_at IS NULL OR expires_at > now())`)[0].n;
     if (open >= 30) return res.status(429).json({ error: "Trop de demandes ouvertes (30)." });
@@ -148,7 +148,7 @@ router.post("/payment-requests", keyAuth, async (req, res) => {
       const r = await q`INSERT INTO pay_requests (token, owner_id, amount, note, expires_at, reference, callback_url, return_url, webhook_key)
         VALUES (${token}, ${req.apiUser}::uuid, ${amount}, ${note}, ${new Date(Date.now() + hours * 3600e3).toISOString()}::timestamptz, ${reference}, ${callbackUrl}, ${returnUrl}, ${callbackUrl ? req.apiKeyHash : null})
         ON CONFLICT DO NOTHING RETURNING token, expires_at`;
-      if (r.length) return res.status(201).json({ token: r[0].token, reference, amount, note, expiresAt: r[0].expires_at, link: `${base}/?pay=${r[0].token}` });
+      if (r.length) return res.status(201).json({ token: r[0].token, reference, amount, note, expiresAt: r[0].expires_at, link: `${base}/pay.html?t=${r[0].token}` });
     }
     res.status(500).json({ error: "Erreur serveur." });
   } catch (e) { console.error("API_V1_PR", e.message); res.status(500).json({ error: "Erreur serveur." }); }

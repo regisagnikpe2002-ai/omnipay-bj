@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Payer avec OMNIPAY</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14171f;--mut:#667085;--line:#e3e6ec;--pri:#0a7d4f;--err:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b22;--tx:#eef1f6;--mut:#98a2b3;--line:#2a303b;--pri:#2bb673;--err:#f97066}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif;display:flex;justify-content:center;padding:20px 16px}
+main{width:100%;max-width:420px}h1{font-size:20px;margin:8px 0 14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}.row:last-of-type{border:0}.row span{color:var(--mut)}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.ops button{padding:12px 4px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--tx);font:inherit;font-weight:600;cursor:pointer}
+.ops button[aria-pressed=true]{border-color:var(--pri);color:var(--pri)}
+label{display:block;font-size:14px;color:var(--mut);margin-top:10px}input{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--tx);font:inherit;margin-top:4px}
+.go{width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:var(--pri);color:#fff;font:inherit;font-weight:700;cursor:pointer}.go:disabled{opacity:.5}
+#msg{margin-top:12px;min-height:22px}.err{color:var(--err)}.ok{color:var(--pri);font-weight:600}.sub{color:var(--mut);font-size:14px;text-align:center;margin-top:14px}.sub a{color:var(--pri)}.hide{display:none}
+</style></head><body><main>
+<h1>Payer avec OMNIPAY</h1>
+<div class="card" id="box"><p>Chargement…</p></div>
+<p class="sub" id="acc"></p>
+<script>
+(function(){
+var T=(new URLSearchParams(location.search).get('t')||'').toUpperCase(),op='',ref='',box=document.getElementById('box'),F=function(n){return Number(n).toLocaleString('fr-FR')+' FCFA'};
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function msg(t,c){var m=document.getElementById('msg');if(m){m.className=c||'';m.textContent=t}}
+function j(u,o){return fetch(u,o).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'Erreur');return d})})}
+if(!/^[A-HJ-NP-Z2-9]{10}$/.test(T)){box.innerHTML='<p class="err">Lien de paiement invalide.</p>'}else{
+document.getElementById('acc').innerHTML='Vous avez un compte OMNIPAY ? <a href="/?pay='+T+'">Payer avec mon solde</a>';
+j('/api/guestpay/'+T).then(function(d){
+ if(d.state!=='open'){box.innerHTML='<p>Cette demande est '+(d.state==='paid'?'déjà payée.':d.state==='cancelled'?'annulée.':'expirée.')+'</p>';return}
+ var fixed=!!d.amount;
+ box.innerHTML='<div class="row"><span>Bénéficiaire</span><b>'+E(d.to)+'</b></div>'+(d.note?'<div class="row"><span>Libellé</span><b>'+E(d.note)+'</b></div>':'')+
+ (fixed?'<div class="row"><span>Montant</span><b>'+F(d.amount)+'</b></div><div class="row"><span>Frais</span><b>'+F(d.fee)+'</b></div><div class="row"><span>Total à payer</span><b>'+F(d.total)+'</b></div>':'')+
+ (d.guest?'<div class="ops" role="group" aria-label="Opérateur"><button type="button" data-o="mtn">MTN</button><button type="button" data-o="moov">Moov</button><button type="button" data-o="celtiis">Celtiis</button></div>'+
+ (fixed?'':'<label for="am">Montant (FCFA)</label><input id="am" type="number" inputmode="numeric" min="'+d.min+'">')+
+ '<label for="ph">Numéro Mobile Money</label><input id="ph" type="tel" inputmode="tel" placeholder="01XXXXXXXX" autocomplete="tel"><button class="go" id="go" type="button">Payer</button><div id="msg" role="status"></div>'
+ :'<p class="err">Le paiement par Mobile Money n\'est pas disponible pour le moment.</p>');
+ var bs=box.querySelectorAll('.ops button');bs.forEach(function(b){b.onclick=function(){op=b.dataset.o;bs.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')})}});
+ var go=document.getElementById('go');if(!go)return;
+ go.onclick=function(){
+  if(!op){msg('Choisissez votre opérateur.','err');return}
+  var body={provider:op,phone:document.getElementById('ph').value};if(!fixed)body.amount=parseInt(document.getElementById('am').value,10);
+  go.disabled=true;msg('Envoi de la demande…');
+  j('/api/guestpay/'+T+'/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){
+   ref=r.ref;msg((r.message||'Validez sur votre téléphone.')+' Total : '+F(r.total)+'.');poll(0)
+  }).catch(function(e){go.disabled=false;msg(e.message,'err')})};
+}).catch(function(e){box.innerHTML='<p class="err">'+E(e.message)+'</p>'})}
+function poll(n){
+ if(n>100){msg('Nous n\'avons pas encore reçu la confirmation. Si vous avez validé, le paiement sera pris en compte automatiquement.');return}
+ setTimeout(function(){j('/api/guestpay/status/'+ref).then(function(s){
+  if(s.status==='paid'){box.innerHTML='<p class="ok">Paiement reçu. Merci !</p>'+(s.returnUrl?'<p class="sub">Retour au site…</p>':'');if(s.returnUrl&&/^https:\/\//.test(s.returnUrl))setTimeout(function(){location.href=s.returnUrl},2000);return}
+  if(s.status==='failed'){var g=document.getElementById('go');if(g)g.disabled=false;msg('Le paiement n\'a pas abouti. Vous pouvez réessayer.','err');return}
+  poll(n+1)}).catch(function(){poll(n+1)})},3000)}
+})();
+</script></main></body></html>
