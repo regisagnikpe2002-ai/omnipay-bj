@@ -134,11 +134,13 @@ const routeFor = (operator) => {
   const configuredRoute =
     process.env[key];
 
+  // FedaPay prêt en live => canal par défaut des retraits MTN/Moov/Celtiis (PAYOUT_ROUTE_<OP> garde la priorité).
+  let fedaLive = false; try { const fp = require("./fedapay.js"); fedaLive = fp.ready() && fp.env() === "live"; } catch (_) {}
   const defaultRoute =
     ["mtn", "moov", "celtiis"].includes(
       String(operator || "").toLowerCase()
     )
-      ? "pispi"
+      ? (fedaLive ? "fedapay" : "pispi")
       : "manual";
 
   const route = String(

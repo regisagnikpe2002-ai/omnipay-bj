@@ -10,6 +10,8 @@ const fp = require("../providers/fedapay");
 const router = express.Router();
 const sql = () => neon(process.env.DATABASE_URL);
 const on = (k) => ["on", "true", "1", "yes"].includes(String(process.env[k] || "").toLowerCase());
+// Remboursement automatique actif par défaut (FEDAPAY_AUTO_REFUND=off pour couper).
+const autoRefund = () => !["off", "false", "0", "no"].includes(String(process.env.FEDAPAY_AUTO_REFUND || "on").toLowerCase());
 const isAdmin = (req) => { const k = req.headers["x-admin-key"]; return Boolean(k && process.env.ADMIN_KEY && k === process.env.ADMIN_KEY); };
 const adminOnly = (req, res, next) => (isAdmin(req) ? next() : res.status(403).json({ error: "Accès refusé." }));
 
@@ -25,7 +27,7 @@ async function settle(row) {
   }
   await q`UPDATE fedapay_payouts SET status = 'failed', detail = ${String(s.reason || s.raw).slice(0, 150)}, updated_at = now() WHERE tx_id = ${row.tx_id}::uuid`;
   const u = await q`UPDATE transactions SET status = 'failed', metadata = coalesce(metadata,'{}'::jsonb) || ${JSON.stringify({ fedapayReason: String(s.reason || s.raw).slice(0, 60) })}::jsonb WHERE id = ${row.tx_id}::uuid AND type = 'withdrawal' AND status = 'processing' RETURNING id`;
-  if (u.length && on("FEDAPAY_AUTO_REFUND")) { try { await require("./walletOps").refundOne(row.tx_id, true, "Mobile Money : transfert échoué (remboursement automatique)"); } catch (e) { console.error("FEDAPAY_AUTOREFUND", e.message); } }
+  if (u.length && autoRefund()) { try { await require("./walletOps").refundOne(row.tx_id, true, "Mobile Money : transfert échoué (remboursement automatique)"); } catch (e) { console.error("FEDAPAY_AUTOREFUND", e.message); } }
   return "failed";
 }
 async function tick() {
@@ -38,7 +40,7 @@ async function tick() {
 router.get("/admin/status", adminOnly, async (req, res) => {
   try {
     await fp.ensure(); const [c] = await sql()`SELECT count(*) FILTER (WHERE status IN ('created','started'))::int AS en_cours, count(*) FILTER (WHERE status = 'unknown')::int AS incertains, count(*) FILTER (WHERE status = 'sent')::int AS reussis, count(*) FILTER (WHERE status = 'failed')::int AS echoues FROM fedapay_payouts`;
-    res.json({ configured: fp.ready(), env: fp.env(), autoRefund: on("FEDAPAY_AUTO_REFUND"), capXof: fp.cap(), payouts: c, note: "Séparé du fonds de réserve. Active avec PAYOUT_ROUTE_<OPÉRATEUR>=fedapay." });
+    res.json({ configured: fp.ready(), env: fp.env(), autoRefund: autoRefund(), capXof: fp.cap(), payouts: c, note: "Séparé du fonds de réserve. Active avec PAYOUT_ROUTE_<OPÉRATEUR>=fedapay." });
   } catch (e) { console.error("FEDAPAY_ADM", e.message); res.status(500).json({ error: "Erreur." }); }
 });
 // Diagnostic LECTURE SEULE (aucun argent ne bouge) : la clé est-elle acceptée par FedaPay ? quel mode pour chaque opérateur ? quelle adresse IP FedaPay voit-il ?

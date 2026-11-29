@@ -22,7 +22,9 @@ const isAdmin = (req) => { const k = req.headers["x-admin-key"]; return Boolean(
 const adminOnly = (req, res, next) => (isAdmin(req) ? next() : res.status(403).json({ error: "Accès refusé." }));
 const clean = (v, n) => String(v == null ? "" : v).replace(/[<>]/g, "").trim().slice(0, n);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const autoPayout = () => ["on", "true", "1", "yes"].includes(String(process.env.AUTO_PAYOUT || "off").toLowerCase());
+// Automatique par défaut dès que FedaPay est prêt en live (AUTO_PAYOUT=off pour couper).
+const fedaAuto = () => { try { const fp = require("../providers/fedapay.js"); return fp.ready() && fp.env() === "live"; } catch (_) { return false; } };
+const autoPayout = () => ["on", "true", "1", "yes"].includes(String(process.env.AUTO_PAYOUT || (fedaAuto() ? "on" : "off")).toLowerCase());
 // PayDunya est désactivé par défaut : OMNIPAY fonctionne avec ses propres canaux (voir providers/payoutRouter.js et routes/channels.js).
 const paydunyaOn = () => ["on", "true", "1", "yes"].includes(String(process.env.PAYDUNYA_ENABLED || "off").toLowerCase());
 const baseUrl = () => (process.env.PUBLIC_BASE_URL || "https://www.omnipay-bj.com").replace(/\/$/, "");
@@ -49,8 +51,8 @@ function intlPhone(p) {
 const validLocal = (p) => { const d = String(p || "").replace(/\D/g, ""); return d.length >= 8 && d.length <= 15; };
 
 // Plafond d'envoi AUTOMATIQUE sur 24 h (sécurité) : au-delà, la demande reste en attente de validation. Défaut 1 000 000 ; 0 = envoi automatique suspendu.
-const autoDayMax = () => { const v = Number(process.env.AUTO_PAYOUT_DAY_MAX_XOF); return Number.isFinite(v) && v >= 0 ? v : 1000000; };
-const approvalXof = () => { const v = Number(process.env.APPROVAL_XOF); return Number.isFinite(v) && v > 0 ? v : 200000; };
+const autoDayMax = () => { const v = Number(process.env.AUTO_PAYOUT_DAY_MAX_XOF); return Number.isFinite(v) && v >= 0 ? v : (fedaAuto() ? 1500000 : 1000000); };
+const approvalXof = () => { const v = Number(process.env.APPROVAL_XOF); return Number.isFinite(v) && v > 0 ? v : (fedaAuto() ? 1500001 : 200000); };
 
 // Un retrait « pris » par un marchand (circuit des ordres) ne doit JAMAIS être payé ni remboursé en parallèle par l'administrateur (double paiement).
 async function activeOrderFor(q, txId) {
