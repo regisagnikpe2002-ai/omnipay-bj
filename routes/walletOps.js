@@ -150,7 +150,7 @@ router.delete("/api/operators/:id", requireAuth, async (req, res) => {
 });
 
 // ---------- Retrait (remplace l'ancien /wallet/withdraw ; même réponse {message,newBalance}) ----------
-router.post("/wallet/withdraw", requireAuth, async (req, res) => {
+const withdrawHandler = async (req, res) => {
   try {
     await ensureTables();
     const amount = Math.floor(Number(req.body?.amount));
@@ -246,7 +246,9 @@ router.post("/wallet/withdraw", requireAuth, async (req, res) => {
     try { await require("../lib/mailer.js").sendAdminNotification("Nouvelle demande de retrait OMNIPAY", `<p>Montant : <b>${amount} XOF</b></p><p>Numéro : <b>${phone}</b> (${operator})</p>`); } catch (_) { /* e-mail facultatif */ }
     res.json({ message, newBalance });
   } catch (e) { console.error("WITHDRAW", e.message); res.status(500).json({ error: "Erreur serveur lors du retrait." }); }
-});
+};
+router.post("/wallet/withdraw", requireAuth, withdrawHandler);
+router.withdrawHandler = withdrawHandler; // utilisé par routes/autoMove.js (mêmes contrôles : limites, portail de sécurité, plafonds)
 
 // Callback retrait PayDunya : URL signée. Ne rembourse jamais ; marque seulement 'completed' ou 'failed' (à rembourser par l'admin).
 router.post("/wallet/withdraw/callback", async (req, res) => {
