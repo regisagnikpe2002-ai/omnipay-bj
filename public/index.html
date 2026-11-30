@@ -237,6 +237,9 @@ body.lg #demo{display:block}
 /* OMNITRADE */
 .ottabs{display:flex;gap:6px;margin:12px 0;overflow-x:auto}.ottab{width:auto;margin:0;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-weight:600;white-space:nowrap}
 .ottab.on{background:linear-gradient(160deg,#17c98f,#0f9d73);color:#fff;border-color:transparent}
+/* OMNIPAY = trésorerie : on masque ce qui appartient à OMNIMARKET (réafficher : TREASURY=false) */
+body.tre #prm,body.tre #dj,body.tre #otc,body.tre #hc,body.tre #dmk,body.tre #p2p_c,body.tre .ca[onclick*="openCard("],body.tre [onclick*="openCard("],body.tre [onclick*="openGift("],body.tre [onclick*="openOt("],body.tre [onclick*="openSubs("],body.tre [onclick*="openAff("]{display:none!important}
+
 /* Dépôt / retrait : étapes, récapitulatif, suivi, garanties */
 .iosteps{display:flex;align-items:flex-start;margin:6px 0 14px}.iosteps .st{flex:1;text-align:center;position:relative;font-size:11.5px;font-weight:600;line-height:1.2;color:var(--mut,#98a2b3)}
 .iosteps .st svg{width:44px;height:44px;padding:10px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);stroke:var(--mint);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 6px;position:relative;z-index:1}
@@ -429,7 +432,7 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
       <button class="tile" onclick="openCard()"><span>💳</span>Carte</button>
     </div>
     <div class="card" id="rtc" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center"><b>Transactions récentes</b><a href="#" onclick="openHist();return false" style="font-size:13px;color:var(--mint);font-weight:700;text-decoration:none">Tout voir</a></div><div id="rtx" style="margin-top:8px"><p class="sub" style="margin:0">Aucune opération pour le moment.</p></div></div>
-    <details id="allsvc" open class="card" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:800;font-size:15px">Tous les services ▾ <small style="opacity:.7;font-weight:500">marchés, crypto, cash, compte…</small></summary>
+    <details id="allsvc" open class="card" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:800;font-size:15px">Trésorerie ▾ <small style="opacity:.7;font-weight:500">dépôt, retrait, encaissement</small></summary>
     <div class="card" id="dj" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center"><b>✨ Du jour</b><small id="dj_n" style="opacity:.7"></small></div><div id="dj_c" style="margin-top:8px"></div><div id="dj_s" class="hide" style="margin-top:8px"><input id="dj_t" maxlength="200" placeholder="Votre idée de marché ou de service"><button class="pri" onclick="djSend()">Envoyer</button></div><div id="dj_m" class="msg"></div></div>
     <div class="card" id="flc" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center"><b>📊 Entrées / sorties</b><small style="opacity:.7">automatique</small></div><div id="flc_b"><p class="sub" style="margin:8px 0 0">Chargement…</p></div></div>
     <div class="card" id="otc" style="margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="vi" style="width:44px;height:44px;border-radius:14px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:22px">🌾</span><div style="flex:1;min-width:150px"><h2 style="margin:0 0 2px">OMNITRADE</h2><p class="sub" style="margin:0">Prix du jour des produits locaux et vendeurs vérifiés, en contact direct.</p></div><button class="pri" style="margin:0;width:100%" onclick="openOt()">Ouvrir la bourse</button></div>
@@ -438,9 +441,17 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
     <div class="card" id="dmk" style="margin-bottom:16px"><h2>📈 Cours crypto en direct</h2><div id="dmk_l"><p class="sub" style="margin:0">Chargement des cours…</p></div><p class="sub" id="dmk_t" style="margin:8px 0 0;font-size:12px"></p>
       <div id="dmk_c" class="chc" style="margin-top:10px;cursor:pointer" onclick="openChl()"><b>🏆 Défis</b><br><small id="dmk_cs">Relevez des défis et gagnez des points.</small></div>
       <div class="row" style="margin-top:10px"><button class="sec" style="margin:0" onclick="openMk()">Tous les marchés</button><button class="sec" style="margin:0" onclick="openHist()">🕘 Historique</button></div></div>
-    <div class="grp ex">International</div>
+    <div class="grp ex">Trésorerie</div>
     <div class="rb ex">
-      <button class="tile p" onclick="openIntl()"><span>🌍</span>International</button>
+      <button class="tile p" onclick="openIO('pd')"><span>⬇️</span>Déposer</button>
+      <button class="tile" onclick="openIO('out')"><span>⬆️</span>Retirer</button>
+      <button class="tile" onclick="show('xfer')"><span>↗️</span>Payer</button>
+      <button class="tile" onclick="openTerm()"><span>🧾</span>Encaisser<br>code terminal</button>
+      <button class="tile" onclick="openQr()"><span>▦</span>Lien / QR</button>
+      <button class="tile" onclick="openHist()"><span>🕘</span>Historique</button>
+      <button class="tile" onclick="openRc()"><span>🧾</span>Reçus</button>
+      <button class="tile" onclick="openApi()"><span>⌘</span>API</button>
+      <button class="tile" onclick="openBz()"><span>🏪</span>Business<br>paie en lot</button>
     </div>
     <div id="ops_g" class="hide"><div id="ops_b"></div></div>
     <div id="gd_g" class="hide"><div id="gd_l"></div><p id="gd_w"></p></div>
@@ -4146,10 +4157,10 @@ function giftLogo(b,sz,mr){sz=sz||44;mr=mr==null?12:mr;var sl=giftSlug(b),ini=es
 /* Prestataires : logos fournis par OMNIPAY (OMNICHECK) ; sinon pastille d'initiales neutre. */
 var PT_LIST=['MTN','Moov','Celtiis','PI-SPI','PaysafeCard','PCS','Transcash'];
 /* Interface sans crypto (confiance investisseurs) : SHOW_CRYPTO=true pour la réafficher. Les fonctions existent toujours côté serveur. */
-var SHOW_CRYPTO=false;
+var SHOW_CRYPTO=false,TREASURY=true;if(TREASURY)document.documentElement.classList.add('tre'),document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('tre')});
 function noCrypto(){if(SHOW_CRYPTO)return;
  document.querySelectorAll('.ctr,.nav button[onclick*="openEx("],button[onclick="openEx()"]').forEach(function(b){if(/openEx\(/.test(b.getAttribute('onclick')||'')&&b.getAttribute('data-nc')!=='1'){b.setAttribute('onclick',"openIO('pd')");b.setAttribute('data-nc','1');b.setAttribute('aria-label','Dépôt et retrait');b.innerHTML=b.innerHTML.replace(/Échange crypto|Échange|Échanger/g,'Dépôt/Retrait')}});
- document.querySelectorAll('[onclick*="openEx("],[onclick*="openOw("],[onclick*="openMk("],[onclick*="openP2p("],[onclick*="openCrypto("],[onclick*="openMan(\'crypto\')"],#hc,#dmk,[data-k="crypto"],option[value="crypto"],option[value="usdt"],option[value="USDT"]').forEach(function(e){if(e.getAttribute('data-nc')!=='1')e.remove()})}
+ document.querySelectorAll('[onclick*="openEx("],[onclick*="openOw("],[onclick*="openMk("],[onclick*="openP2p("],[onclick*="openCrypto("],[onclick*="openMan(\'crypto\')"],[data-k="crypto"],option[value="crypto"],option[value="usdt"],option[value="USDT"]').forEach(function(e){if(e.getAttribute('data-nc')!=='1')e.remove()})}
 document.addEventListener('DOMContentLoaded',function(){noCrypto();try{var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;noCrypto()},150)}).observe(document.body,{childList:true,subtree:true})}catch(e){}});
 function partnersInit(){var h='<h3>Réseaux acceptés</h3><div class="ptr">'+PT_LIST.map(function(b){var wide=/^(PaysafeCard|PCS|Transcash)$/.test(b);return '<div class="pti">'+(wide?giftLogo(b,44,0).replace('width:44px','width:72px'):giftLogo(b,44,0))+'<span>'+escH(b)+'</span></div>'}).join('')+'</div>';
  document.querySelectorAll('[data-pt]').forEach(function(e){e.innerHTML=h})}
