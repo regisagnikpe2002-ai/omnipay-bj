@@ -237,6 +237,14 @@ body.lg #demo{display:block}
 /* OMNITRADE */
 .ottabs{display:flex;gap:6px;margin:12px 0;overflow-x:auto}.ottab{width:auto;margin:0;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-weight:600;white-space:nowrap}
 .ottab.on{background:linear-gradient(160deg,#17c98f,#0f9d73);color:#fff;border-color:transparent}
+/* Dépôt / retrait : étapes, récapitulatif, suivi, garanties */
+.iosteps{display:flex;align-items:flex-start;margin:6px 0 14px}.iosteps .st{flex:1;text-align:center;position:relative;font-size:11.5px;font-weight:600;line-height:1.2;color:var(--mut,#98a2b3)}
+.iosteps .st svg{width:44px;height:44px;padding:10px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);stroke:var(--mint);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 6px;position:relative;z-index:1}
+.iosteps .st:not(:last-child):after{content:"";position:absolute;top:22px;left:calc(50% + 24px);right:calc(-50% + 24px);border-top:2px dashed var(--line)}
+.iosum{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:6px 14px;margin:12px 0}.iosum div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.iosum div:last-child{border:0;font-weight:800}.iosum span{opacity:.75}
+.iotrk{display:flex;gap:8px;margin:12px 0}.iotrk div{flex:1;text-align:center;font-size:12px;font-weight:600;padding:10px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);opacity:.55}.iotrk div.on{opacity:1;border-color:var(--mint)}.iotrk div.ok{opacity:1;background:linear-gradient(160deg,#17c98f,#0f9d73);color:#fff;border-color:transparent}.iotrk div.ko{opacity:1;border-color:#e5484d;color:#e5484d}.iotrk i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
+.iosafe{margin:16px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}.iosafe ul{list-style:none;margin:8px 0 0;padding:0}.iosafe li{display:flex;gap:10px;padding:6px 0;font-size:13px;line-height:1.35}.iosafe li i{font-style:normal;width:22px;text-align:center;flex:none}
+
 /* Écran Crypto : nouvelle maquette (apparence seulement, mêmes fonctions) */
 #ex .xh{border-radius:20px;padding:16px;margin:4px 0 14px;background:linear-gradient(145deg,#0f3d33,#17c98f 140%);color:#fff;box-shadow:0 10px 26px rgba(15,157,115,.22)}
 #ex .xh h1{margin:0 0 12px;font-size:22px;color:#fff}#ex .xh h1 span{display:block;font-size:14px;font-weight:600;opacity:.85;margin-top:2px}
@@ -1053,12 +1061,16 @@ curl -X POST https://www.omnipay-bj.com/api/v1/payment-requests \
   <section id="io" class="card hide">
     <div class="row"><button class="sec" id="tIn" onclick="openIO('in')" style="margin-top:0">Pay-in</button><button class="sec" id="tOut" onclick="openIO('out')" style="margin-top:0">Pay-out</button></div>
     <h2 id="io_t" style="margin-top:16px"></h2><p class="sub" id="io_s"></p>
-    <label>Canal</label><select id="io_ch"></select>
+    <div id="io_steps" class="iosteps" aria-label="Étapes"></div>
+    <label>Canal</label><select id="io_ch" onchange="ioDraw()"></select>
     <div id="io_savw" class="hide"><label>Numéro enregistré</label><select id="io_sav" onchange="savPick()"></select></div>
     <div id="io_accw"><label id="io_l">Numéro Mobile Money</label><input id="io_acc" placeholder="Votre numéro de téléphone"></div>
-    <label>Montant (FCFA)</label><input id="io_am" type="number" min="500" value="500">
+    <label>Montant (FCFA)</label><input id="io_am" type="number" min="500" value="500" oninput="ioDraw()">
+    <div id="io_sum" class="iosum"></div>
     <button class="pri" onclick="doIO()">Valider</button>
+    <div id="io_trk" class="iotrk hide" role="status"></div>
     <div id="io_msg" class="msg"></div>
+    <div class="iosafe"><b>🛡 Vos garanties</b><ul><li><i>🔒</i><span>OMNIPAY ne vous demande <b>jamais</b> votre code secret Mobile Money ni votre mot de passe. Le code se tape uniquement sur votre téléphone.</span></li><li><i>↩</i><span>Un retrait qui échoue est <b>remboursé automatiquement</b> sur votre solde.</span></li><li><i>🧾</i><span>Chaque opération a un <b>reçu</b> dans l'Historique.</span></li><li><i>⚠</i><span>Ne validez jamais une demande de paiement pour <b>quelqu'un d'autre</b> : c'est une arnaque classique.</span></li></ul></div>
     <button class="lnk" onclick="show('dash')">← Retour</button>
   </section>
 
@@ -3717,20 +3729,30 @@ function openIO(m){if(m==='in'){return openDep()}if(m==='pd')m='in';ioMode=m;$('
   $('io_ch').innerHTML=m==='in'?'<option value="mtn">MTN Mobile Money</option><option value="moov">Moov Money</option><option value="celtiis">Celtiis Cash</option>':OPS.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
   $('io_l').textContent=m==='in'?'Numéro Mobile Money qui paie':'Numéro Mobile Money';
   $('io_accw').classList.remove('hide');$('io_savw').classList.add('hide');if(m==='out')loadSav();
-  $('tIn').style.borderColor=m==='in'?'var(--mint)':'var(--line)';$('tOut').style.borderColor=m==='out'?'var(--mint)':'var(--line)';show('io')}
+  $('tIn').style.borderColor=m==='in'?'var(--mint)':'var(--line)';$('tOut').style.borderColor=m==='out'?'var(--mint)':'var(--line)';show('io');ioDraw()}
+
+var IOI={ph:'<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',lock:'<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',ok:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>',w:'<svg viewBox="0 0 24 24"><path d="M3.5 7.5h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 7.5l11-3.5v3.5M16.5 13.5h.01"/></svg>',tx:'<svg viewBox="0 0 24 24"><path d="M4 12h13M13 7l5 5-5 5"/></svg>'};
+function ioDraw(){var d=ioMode==='in',st=d?[[IOI.tx,'Saisissez le numéro et le montant'],[IOI.ph,'Validez sur votre téléphone'],[IOI.ok,'Solde crédité']]:[[IOI.tx,'Saisissez le numéro et le montant'],[IOI.lock,'Contrôle de sécurité'],[IOI.w,'Reçu sur votre Mobile Money']];
+ $('io_steps').innerHTML=st.map(function(x){return '<div class="st">'+x[0]+x[1]+'</div>'}).join('');
+ var am=parseInt($('io_am').value,10)||0,fee=d?0:50,ch=$('io_ch').selectedOptions[0];
+ $('io_sum').innerHTML=am>0?(d?'<div><span>Vous payez</span>'+fmt(am)+'</div><div><span>Frais</span>0 FCFA</div><div><span>Crédité sur votre solde</span>'+fmt(am)+'</div>':'<div><span>Vous recevez</span>'+fmt(am)+'</div><div><span>Commission</span>'+fmt(fee)+'</div><div><span>Débité de votre solde</span>'+fmt(am+fee)+'</div>'):'';
+ $('io_trk').className='iotrk hide'}
+function ioTrack(k){var t=$('io_trk'),d=ioMode==='in',L=d?[['📲','Demande envoyée'],['⏳','Validation sur votre téléphone'],['✅','Solde crédité']]:[['📝','Demande enregistrée'],['🔍','Contrôle de sécurité'],['✅','Reçu sur votre Mobile Money']];
+ var c=k==='sent'?['ok','on','']:k==='done'?['ok','ok','ok']:k==='wd'?['ok','on','']:k==='fail'?['ok','ko','']:['','',''];
+ t.innerHTML=L.map(function(x,i){return '<div class="'+c[i]+'"><i>'+(k==='fail'&&i===1?'✖':x[0])+'</i>'+(k==='fail'&&i===1?'Refusé ou annulé':x[1])+'</div>'}).join('');t.className='iotrk'}
 async function depPoll(ref,n,vp){if(n>24){return msg('io_msg','Toujours en attente. Votre solde sera crédité dès la confirmation de l\'opérateur.',true)}
   try{var r=await api((vp?'/api/payments/deposit/':'/api/cashin/')+ref);
-    if(r.status==='completed'){await refresh();return msg('io_msg','Dépôt reçu : votre solde est crédité.',true)}
-    if(r.status==='failed')return msg('io_msg','Dépôt refusé ou annulé. Aucun montant n\'a été débité chez nous.')}catch(e){}
+    if(r.status==='completed'){ioTrack('done');await refresh();return msg('io_msg','Dépôt reçu : votre solde est crédité.',true)}
+    if(r.status==='failed'){ioTrack('fail');return msg('io_msg','Dépôt refusé ou annulé. Aucun montant n\'a été débité chez nous.')}}catch(e){}
   setTimeout(function(){depPoll(ref,n+1,vp)},5000)}
 async function doIO(){
   const am=parseInt($('io_am').value,10);if(!(am>0))return msg('io_msg','Montant invalide.');
   try{
     if(ioMode==='in'){let ph=$('io_acc').value.replace(/\D/g,'');if(ph.length<8)return msg('io_msg','Entrez le numéro Mobile Money qui paie.');if(!ph.startsWith('229'))ph='229'+ph;let viaPay=false;try{const mm=await api('/api/payments/methods');viaPay=!!(mm.deposit&&mm.deposit.enabled)}catch(e){}
-      const d=viaPay?await api('/api/payments/deposit',{body:{amount:am,phone:ph,provider:$('io_ch').value}}):await api('/api/cashin',{body:{amount:am,phone:ph,provider:$('io_ch').value}});msg('io_msg',d.message||'Demande envoyée.',true);if(d.reference)setTimeout(function(){depPoll(d.reference,0,viaPay)},4000)}
+      const d=viaPay?await api('/api/payments/deposit',{body:{amount:am,phone:ph,provider:$('io_ch').value}}):await api('/api/cashin',{body:{amount:am,phone:ph,provider:$('io_ch').value}});msg('io_msg',d.message||'Demande envoyée.',true);ioTrack('sent');if(d.reference)setTimeout(function(){depPoll(d.reference,0,viaPay)},4000)}
     else{const sv=$('io_sav').value,ph=$('io_acc').value.trim();if(!sv&&!ph)return msg('io_msg','Renseignez le numéro Mobile Money.');
       if(!confirm(`Retirer ${fmt(am)} vers ${sv?$('io_sav').selectedOptions[0].textContent:ph} ? (+50 FCFA de commission)`))return;
-      const d=await api('/wallet/withdraw',{body:sv?(sv.startsWith('L:')?{amount:am,linkedId:sv.slice(2)}:{amount:am,operatorId:sv}):{amount:am,phone:ph,operator:$('io_ch').value}});msg('io_msg',d.message||'Demande enregistrée.',true);await refresh()}
+      const d=await api('/wallet/withdraw',{body:sv?(sv.startsWith('L:')?{amount:am,linkedId:sv.slice(2)}:{amount:am,operatorId:sv}):{amount:am,phone:ph,operator:$('io_ch').value}});msg('io_msg',d.message||'Demande enregistrée.',true);ioTrack('wd');await refresh()}
   }catch(e){msg('io_msg',e.message)}
 }
 
