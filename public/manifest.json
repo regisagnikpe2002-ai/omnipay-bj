@@ -2,7 +2,7 @@
   "id": "/",
   "name": "OMNIPAY",
   "short_name": "OMNIPAY",
-  "description": "Portefeuille, Mobile Money, crypto et services au quotidien.",
+  "description": "Portefeuille et paiements Mobile Money au quotidien.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -18,7 +18,6 @@
     { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Crypto", "url": "/?go=crypto", "icons": [{ "src": "/icon-96.png", "sizes": "96x96" }] },
     { "name": "Recharger", "url": "/?go=recharge", "icons": [{ "src": "/icon-96.png", "sizes": "96x96" }] }
   ]
 }

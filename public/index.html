@@ -461,8 +461,8 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
       <div class="row"><input id="alias_v" readonly style="font-weight:700;font-size:14px;padding:14px 8px"><button class="sec" style="width:auto;margin:0;padding:0 16px" onclick="copyAlias()">Copier</button></div>
       <div id="alias_msg" class="msg"></div>
       <p class="sub" style="margin:10px 0 0;font-size:12px">Utilisable aujourd'hui entre comptes OMNIPAY. Compatible PI-SPI : en cours d'homologation avec notre banque partenaire.</p></div>
-    <div class="card" style="margin-bottom:16px"><h2>Recharger &amp; payer</h2><p class="sub" style="margin-bottom:10px">PI-SPI pour Mobile Money et banques, wallets pour la crypto.</p>
-      <button class="pri" onclick="openLnk()">🔗 Relier mon compte (Mobile Money · banque · crypto)</button>
+    <div class="card" style="margin-bottom:16px"><h2>Recharger &amp; payer</h2><p class="sub" style="margin-bottom:10px">PI-SPI pour Mobile Money et banques.</p>
+      <button class="pri" onclick="openLnk()">🔗 Relier mon compte (Mobile Money · banque)</button>
       <button class="sec" onclick="openCash()">💵 Mes retraits en espèces</button>
       <div id="net_list"><div class="tx"><div>Chargement…</div></div></div></div>
     </details>
@@ -577,7 +577,6 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
     <button class="opt" onclick="openUssd()"><i>📟</i><span><b>Dépôt par code USSD</b><small>Sans internet ni smartphone : composez un code sur votre téléphone</small></span></button>
     <button class="opt" onclick="openBank()"><i>🏦</i><span><b>Virement bancaire (IBAN · SEPA · SWIFT)</b><small>Europe, Asie et reste du monde : depuis votre banque</small></span></button>
     <button class="opt" onclick="openMan('pispi')"><i>🔗</i><span><b>PI-SPI / QR</b><small>Scannez le QR depuis votre banque ou Mobile Money</small></span></button>
-    <button class="opt" onclick="openMan('crypto')"><i>🪙</i><span><b>Crypto (USDT)</b><small>Envoi sur votre adresse OMNIPAY</small></span></button>
     <button class="lnk" onclick="show('dash')">← Retour</button>
   </section>
 
@@ -592,11 +591,10 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
   </section>
 
   <section id="intl" class="card hide">
-    <h1>International</h1><p class="sub">Déposez ou retirez de l'argent hors Mobile Money : virement bancaire (SEPA / SWIFT) ou crypto. Les frais et le taux sont affichés avant de valider.</p>
+    <h1>International</h1><p class="sub">Déposez ou retirez de l'argent hors Mobile Money : virement bancaire (SEPA / SWIFT). Les frais et le taux sont affichés avant de valider.</p>
     <div class="row"><button class="sec" id="in_td" onclick="intlTab('d')" style="margin-top:0">Déposer</button><button class="sec" id="in_tr" onclick="intlTab('r')" style="margin-top:0">Retirer</button></div>
     <div id="in_dep">
       <button class="opt" onclick="openBank()"><i>🏦</i><span><b>Virement bancaire (SEPA · SWIFT)</b><small>Depuis votre banque, avec votre référence. Délai : 2 à 5 jours ouvrés.</small></span></button>
-      <button class="opt" onclick="openEx().then(function(){exTab('d')})"><i>🪙</i><span><b>Crypto (USDT, USDC, BTC…)</b><small>Envoi sur une adresse OMNIPAY, crédité après vérification.</small></span></button>
     </div>
     <div id="in_wd" class="hide">
       <div class="row"><button class="sec" id="in_wb" onclick="intlOut('b')" style="margin-top:0">Vers une banque</button><button class="sec" id="in_wc" onclick="intlOut('c')" style="margin-top:0">Vers un wallet crypto</button></div>
@@ -709,14 +707,14 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
       <h2 style="margin-top:16px">Comptes OMNIPAY</h2>
       <div id="m_accs"><p class="sub">Chargement…</p></div>
       <h2 style="margin-top:16px">J'ai envoyé mon paiement</h2>
-      <label>Moyen utilisé</label><select id="m_meth"><option value="usdt">Crypto (USDT)</option><option value="virement">Virement bancaire</option><option value="pispi">PI-SPI</option><option value="p2p">Échange P2P (n° d'ordre)</option><option value="momo">Mobile Money</option><option value="autre">Autre</option></select>
+      <label>Moyen utilisé</label><select id="m_meth"><option value="virement">Virement bancaire</option><option value="pispi">PI-SPI</option><option value="p2p">Échange P2P (n° d'ordre)</option><option value="momo">Mobile Money</option><option value="autre">Autre</option></select>
       <div class="row"><div><label>Montant envoyé</label><input id="m_am" type="number" min="1" step="any"></div><div><label>Devise</label><select id="m_cur"><option>XOF</option><option>USDT</option><option>EUR</option><option>USD</option></select></div></div>
       <label>Preuve (hash de transaction, n° de référence)</label><input id="m_tx" placeholder="Ex : 0x… ou n° de transaction">
       <button class="pri" onclick="manDeposit()">Déclarer mon paiement</button>
     </div>
     <div id="m_out" class="hide">
       <p class="sub">Le montant et la commission de 50 FCFA sont réservés tout de suite sur votre solde, puis le retrait est exécuté après validation.</p>
-      <label>Moyen de réception</label><select id="mo_meth"><option value="momo">Mobile Money</option><option value="pispi">PI-SPI (alias)</option><option value="usdt">Crypto (USDT)</option><option value="virement">Virement bancaire</option></select>
+      <label>Moyen de réception</label><select id="mo_meth"><option value="momo">Mobile Money</option><option value="pispi">PI-SPI (alias)</option><option value="virement">Virement bancaire</option></select>
       <label>Destination (numéro, alias PI-SPI, adresse ou IBAN)</label><input id="mo_dst" autocomplete="off">
       <label>Montant (FCFA)</label><input id="mo_am" type="number" min="500" value="1000">
       <button class="pri" onclick="manPayout()">Demander le retrait</button>
@@ -862,7 +860,7 @@ curl -X POST https://www.omnipay-bj.com/api/v1/payment-requests \
   </section>
 
   <section id="ow" class="card hide">
-    <h1>OMNIWALLET</h1><p class="sub">Tout votre argent au même endroit : FCFA, cryptos, vos portefeuilles enregistrés et vos retraits.</p>
+    <h1>OMNIWALLET</h1><p class="sub">Tout votre argent au même endroit : FCFA, vos portefeuilles enregistrés et vos retraits.</p>
     <div id="ow_body"><p class="sub">Chargement…</p></div>
     <div id="ow_msg" class="msg"></div>
     <button class="lnk" onclick="show('dash')">← Retour</button>
@@ -918,11 +916,10 @@ curl -X POST https://www.omnipay-bj.com/api/v1/payment-requests \
     <button class="sec" onclick="show('dash')">← Retour</button>
   </section>
   <section id="lnk" class="card hide">
-    <h1>Mes comptes</h1><p class="sub">Reliez vos comptes Mobile Money, bancaires et crypto. OMNIPAY n'accède jamais à ces comptes et ne demande jamais de mot de passe, de code PIN ni de clé secrète. Après vérification par notre équipe, ils servent à recevoir vos retraits.</p>
+    <h1>Mes comptes</h1><p class="sub">Reliez vos comptes Mobile Money et bancaires. OMNIPAY n'accède jamais à ces comptes et ne demande jamais de mot de passe, de code PIN ni de clé secrète. Après vérification par notre équipe, ils servent à recevoir vos retraits.</p>
     <div id="lk_tabs" style="display:flex;gap:6px;margin:8px 0">
       <button class="sec" data-k="mobile" style="margin:0;padding:9px 6px">📱 Mobile</button>
       <button class="sec" data-k="bank" style="margin:0;padding:9px 6px">🏦 Banque</button>
-      <button class="sec" data-k="crypto" style="margin:0;padding:9px 6px">🪙 Crypto</button>
     </div>
     <div id="lk_tot"></div>
     <div id="lk_list"></div>
@@ -935,7 +932,7 @@ curl -X POST https://www.omnipay-bj.com/api/v1/payment-requests \
         <div id="lk_steps" style="display:flex;gap:10px;font-size:13px;margin:12px 0;opacity:.9"></div>
         <div id="lk_s1">
           <label class="sub">Type</label>
-          <select id="lk_kind" onchange="lkKind()"><option value="mobile">Mobile Money</option><option value="bank">Compte bancaire (IBAN)</option><option value="crypto">Portefeuille crypto</option></select>
+          <select id="lk_kind" onchange="lkKind()"><option value="mobile">Mobile Money</option><option value="bank">Compte bancaire (IBAN)</option></select>
           <label class="sub">Opérateur / banque</label>
           <select id="lk_prov"></select>
           <select id="lk_net" class="hide"><option>EVM</option><option>TRON</option><option>BITCOIN</option><option>SOLANA</option><option>STELLAR</option></select>
@@ -992,15 +989,14 @@ curl -X POST https://www.omnipay-bj.com/api/v1/payment-requests \
   </section>
 
   <section id="cry" class="card hide">
-    <h1>Convertir</h1><p class="sub">Calculez la valeur de vos devises et de vos cryptos en FCFA, d'après les cours du marché.</p>
+    <h1>Convertir</h1><p class="sub">Calculez la valeur de vos devises en FCFA, d'après les cours du marché.</p>
     <div class="mkbox"><div class="mkcv"><input id="cx_a" type="number" inputmode="decimal" min="0" step="any" value="100" oninput="cxCalc()" aria-label="Montant"><select id="cx_f" onchange="cxCalc()" aria-label="De"></select></div>
     <div style="text-align:center;margin:6px 0"><button class="sec" style="width:auto;margin:0;padding:6px 18px" onclick="cxSwap()" aria-label="Inverser">⇅</button></div>
     <div class="mkcv"><input id="cx_r" readonly aria-label="Résultat" style="font-weight:800"><select id="cx_t" onchange="cxCalc()" aria-label="Vers"></select></div>
     <p class="sub" id="cx_n" style="margin:8px 0 0;font-size:12px"></p></div>
     <h2 style="margin-top:18px">Passer à l'action</h2>
-    <button class="opt" onclick="openDep()"><i>⬇️</i><span><b>Déposer sur mon solde</b><small>Mobile Money, PI-SPI ou crypto (USDT)</small></span></button>
-    <button class="opt" onclick="openEx()"><i>🪙</i><span><b>Acheter, vendre, dépenser de la crypto</b><small>Votre portefeuille crypto OMNIPAY</small></span></button>
-    <button class="opt" onclick="openIO('out')"><i>⬆️</i><span><b>Retirer</b><small>Vers Mobile Money, PI-SPI ou crypto</small></span></button>
+    <button class="opt" onclick="openDep()"><i>⬇️</i><span><b>Déposer sur mon solde</b><small>Mobile Money ou PI-SPI</small></span></button>
+    <button class="opt" onclick="openIO('out')"><i>⬆️</i><span><b>Retirer</b><small>Vers Mobile Money ou PI-SPI</small></span></button>
     <p class="sub" style="margin-top:12px;font-size:12px">Les montants affichés sont indicatifs. Votre solde OMNIPAY est en FCFA : le taux exact est confirmé avant toute opération.</p>
     <div id="cry_msg" class="msg"></div>
     <button class="lnk" onclick="show('dash')">← Retour</button>
@@ -3520,7 +3516,7 @@ function mkSvg(pts,h,fill){if(!pts||pts.length<2)return'';const cs=pts.map(p=>p.
  const xy=cs.map((c,i)=>(i*w/(cs.length-1)).toFixed(1)+','+(h-3-((c-mn)/r)*(h-6)).toFixed(1));
  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="'+h+'" preserveAspectRatio="none" role="img" aria-label="Graphique des prix">'+(fill?'<polygon fill="'+col+'" opacity=".12" points="0,'+h+' '+xy.join(' ')+' '+w+','+h+'"/>':'')+'<polyline fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="'+xy.join(' ')+'"/></svg>'}
 function mkSpark(arr){return arr&&arr.length>1?mkSvg(arr.map(c=>({c:c})),32,false):''}
-async function openMk(){show('mk');await mkLoad();clearInterval(MKT);MKT=setInterval(mkLoad,15000)}
+async function openMk(){if(!SHOW_CRYPTO){show('dash');return}show('mk');await mkLoad();clearInterval(MKT);MKT=setInterval(mkLoad,15000)}
 function mkSel(s){MKS=s;mkLoad()}
 function mkIv(i){MKI=i;document.querySelectorAll('.mkiv button').forEach(b=>b.classList.toggle('on',b.dataset.i===i));mkChart()}
 function mkConv(){if(!MKD)return;const x=MKD.items.find(i=>i.symbol===$('cv_c').value),q=Number($('cv_a').value);
@@ -3584,8 +3580,6 @@ async function openChl(){show('chl');try{const d=await api('/api/challenges');$(
 /* ===== Fiches services : ce que fait chaque bouton, comment l'utiliser, frais, sécurité. Le statut dit la vérité : « Disponible », « Sur validation OMNIPAY » ou « Bientôt ». ===== */
 var SVC={
 'recharges':{i:'📶',t:'Recharges & forfaits',s:'rv',what:'Achetez du crédit d\u2019appel, un forfait internet, un forfait appel ou autre, pour votre numéro ou celui d\u2019un proche, directement depuis votre solde.',steps:['Choisissez l\u2019opérateur, le type, le numéro et le montant.','Votre solde est débité tout de suite.','OMNIPAY exécute la recharge auprès de l\u2019opérateur, puis la commande passe à « fait ».'],fees:['Aucune commission OMNIPAY n\u2019est ajoutée au montant.','Montant minimum 200 FCFA ; un maximum par commande s\u2019applique.','Jusqu\u2019à 5 commandes en attente à la fois.'],safe:['Vérifiez bien le numéro : une recharge exécutée ne peut pas être annulée.','Si OMNIPAY ne peut pas exécuter la commande, elle est refusée et vous êtes remboursé.']},
-'omnip2p':{i:'💱',t:'OMNIP2P',s:'on',what:'Achat et vente d\u2019USDT entre particuliers, entre particuliers. L\u2019échange lui-même se fait sur la plateforme P2P partenaire, hors OMNIPAY.',steps:['Ouvrez Binance P2P depuis ce service et réalisez votre échange sur Binance.','Si vous avez payé OMNIPAY par P2P, déclarez le numéro d\u2019ordre Binance dans « Dépôt & retrait directs » (moyen Binance P2P).','Après vérification, votre solde est crédité.'],fees:['Les frais de l\u2019échange sont ceux de Binance.'],safe:['OMNIPAY ne libère rien avant d\u2019avoir vérifié la réception réelle.','Ne payez jamais en dehors des consignes de l\u2019ordre Binance.']},
-'crypto':{i:'🪙',t:'Crypto',s:'rv',what:'Achetez, vendez et dépensez vos cryptos (BTC, ETH, USDT…) directement dans votre portefeuille OMNIPAY, ou déposez-en depuis une autre adresse.',steps:['Choisissez le moyen de dépôt et le montant à créditer.','Payez avec le moyen choisi, en suivant les instructions affichées.','Votre solde FCFA est crédité après confirmation.'],fees:['Frais du réseau crypto ou de PayPal indiqués avant paiement.'],safe:['Certains moyens peuvent être indisponibles selon leur activation.','Vérifiez deux fois le réseau : une erreur peut faire perdre les fonds.','OMNIPAY ne vous demande jamais votre phrase secrète ni vos clés privées.']},
 'directs':{i:'💸',t:'Dépôt & retrait directs',s:'rv',what:'Rechargez votre solde en payant OMNIPAY avec votre référence personnelle (PI-SPI, Mobile Money, crypto, virement), ou retirez vers votre numéro ou votre compte. Le dépôt automatique MTN MoMo est aussi proposé ici.',steps:['Dépôt : copiez votre référence, payez, puis touchez « J\u2019ai envoyé mon paiement » avec la preuve (hash ou référence).','OMNIPAY vérifie la réception réelle, puis crédite votre solde.','Retrait : indiquez le moyen, le numéro ou le compte et le montant ; le montant et la commission sont réservés tout de suite.'],fees:['Commission de retrait : 50 FCFA.','Montant minimum 500 FCFA ; un maximum par demande s\u2019applique (affiché avant validation).','Jusqu\u2019à 3 demandes en attente à la fois.'],safe:['Indiquez toujours votre référence : sans elle, le paiement doit être rapproché à la main.','Aucun crédit sans vérification de la réception réelle : un retard n\u2019est pas une perte.']},
 'pispi':{i:'🔗',t:'PI-SPI',s:'rv',what:'PI-SPI est le système de paiement instantané de la BCEAO. Payez OMNIPAY depuis n’importe quelle banque, microfinance ou portefeuille Mobile Money connecté, par QR ou par alias.',steps:['Dans votre application bancaire ou Mobile Money, ouvrez PI-SPI.','Scannez le QR d’OMNIPAY ou saisissez l’alias, et écrivez votre identifiant OM dans le motif.','Vérifiez que le nom du bénéficiaire affiché est bien ETS OMNIPAY, puis validez.'],fees:['Voir les conditions de votre banque ou de votre opérateur.'],safe:['Le crédit automatique de votre solde est en cours de mise en service : il peut être validé à la main en attendant.','Ne payez jamais un QR reçu par message si le nom affiché n’est pas ETS OMNIPAY.']},
 'marches':{i:'📈',t:'Marchés',s:'on',what:'Prix des principales cryptos en direct, en dollars et en FCFA, avec un graphique et un convertisseur indicatif.',steps:['Touchez une crypto pour voir son graphique (15 min, 1 h, 4 h, 1 jour).','Utilisez le convertisseur pour estimer une valeur en FCFA.'],fees:['Gratuit. Écran en lecture seule.'],safe:['Ce sont des cours de marché, pas un prix garanti ni un conseil d’investissement.','Aucune opération n’est lancée depuis cet écran.']},
@@ -3795,7 +3789,7 @@ async function ocCashout(){const c=$('oc_cx_c').value.trim(),k=$('oc_cx_k').valu
 async function ocFloat(m){const a=parseInt($('oc_fl').value,10);if(!(a>0))return msg('oc_msg','Montant invalide.');
   try{const d=await api('/api/omnicash/float/'+m,{body:{amount:a}});msg('oc_msg',d.message,true);await refresh();openOc()}catch(e){msg('oc_msg',e.message)}}
 /* ===== OMNIP2P (Binance) ===== */
-function openP2p(){show('cry');const b=$('p2p_btn');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})}
+function openP2p(){if(!SHOW_CRYPTO){show('dash');return}show('cry');const b=$('p2p_btn');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})}
 async function p2pDeclare(){await openMan();try{$('m_meth').value='p2p';$('m_cur').value='XOF'}catch(e){}}
 
 function aliasOf(){const u=S.user||{};const p=String(u.phone||'').replace(/\D/g,'');return p?p+'@omnipay':''}
@@ -4349,7 +4343,7 @@ async function cwLoad(){try{var d=await api('/api/cryptowallets');
   $('cw_l').innerHTML=d.wallets.map(function(w){var a=w.address;return '<div class="tx" style="display:block;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+escH(w.label)+'</b><small>'+(w.status==='active'?'● actif':w.status==='locked'?'🔒 verrouillé':w.status==='ready'?'à générer':'bientôt')+'</small></div>'
    +(a?'<code style="display:block;word-break:break-all;font-size:12px;margin:6px 0">'+escH(a)+'</code><button class="sec" style="margin:0;padding:6px 12px;width:auto" onclick="cwCopy('+w.slot+')">Copier</button>':'')+'</div>'}).join('')+'<p class="sub" style="font-size:12px">'+escH(d.notice||'')+'</p>'}catch(e){$('cw_l').innerHTML='';msg('cw_msg',e.message)}}
 function cwCopy(slot){var w=CWD&&CWD.wallets.find(function(x){return x.slot===slot});if(!w||!w.address)return;(navigator.clipboard?navigator.clipboard.writeText(w.address):Promise.reject()).then(function(){msg('cw_msg','Adresse '+w.label+' copiée. Envoyez uniquement ce réseau.',true)},function(){msg('cw_msg',w.address,true)})}
-function openCrypto(dir){EX.tab=dir==='out'?'w':'d';openEx()}
+function openCrypto(dir){if(!SHOW_CRYPTO){show('dash');return}EX.tab=dir==='out'?'w':'d';openEx()}
 function copyTxt(t,out){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg(out,'Copié.',true)).catch(()=>msg(out,'Copiez manuellement : '+t,true))}
 function manTab(t){$('m_in').classList.toggle('hide',t!=='in');$('m_out').classList.toggle('hide',t!=='out');
   $('mTabIn').style.borderColor=t==='in'?'var(--mint)':'var(--line)';$('mTabOut').style.borderColor=t==='out'?'var(--mint)':'var(--line)'}
@@ -4425,7 +4419,7 @@ function exA(a){return (EX.info&&EX.info.assets||[]).find(function(x){return x.a
 function exQ(v,d){return Number(v).toLocaleString('fr-FR',{maximumFractionDigits:d==null?8:d})}
 async function exLoad(){try{EX.info=await api('/api/exchange/info')}catch(e){EX.info=null}try{EX.me=await api('/api/exchange/me')}catch(e){EX.me={balances:[],orders:[]}}exBal()}
 function exBal(){var b=(EX.me&&EX.me.balances)||[];$('ex_bal').innerHTML=b.length?'<div class="mkbox" style="margin:10px 0">'+b.map(function(x){return '<div style="display:flex;justify-content:space-between;padding:6px 0"><b>'+escH(x.asset)+'</b><span>'+exQ(x.qty)+(x.valueXof!=null?' <small style="opacity:.7">≈ '+fmt(x.valueXof)+'</small>':'')+'</span></div>'}).join('')+'</div>':'<p class="sub" style="margin:10px 0">Votre portefeuille crypto est vide. Achetez avec votre solde FCFA ou déposez des cryptos.</p>'}
-async function openEx(){show('ex');await exLoad();exTab(EX.tab||'b')}
+async function openEx(){if(!SHOW_CRYPTO){show('dash');return}show('ex');await exLoad();exTab(EX.tab||'b')}
 function exTab(t){EX.tab=t;document.querySelectorAll('#ex .ottab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===t)});$('ex_msg').className='msg';
  if(!EX.info||!EX.info.enabled){$('ex_body').innerHTML='<p class="sub">Le service crypto s\'active : cours indisponibles pour le moment. Réessayez dans un instant.</p>';if(t!=='h')return}
  var as=(EX.info.assets||[]);var opts=function(f){return as.filter(f||function(){return true}).map(function(a){return '<option value="'+escH(a.asset)+'">'+escH(a.asset)+'</option>'}).join('')};
@@ -4481,7 +4475,7 @@ function flHtml(){var d=FL.data;if(!d)return '';var tb=[7,30,90].map(function(n)
  +'<svg viewBox="0 0 312 100" width="100%" role="img" aria-label="Entrées et sorties sur '+d.days+' jours">'+bars+'</svg><div style="font-size:13px;margin:2px 0 8px">Solde net : <b style="color:'+(d.totals.net>=0?'#17c98f':'#f0a04b')+'">'+(d.totals.net>=0?'+':'−')+fmt(Math.abs(d.totals.net))+'</b></div><div style="display:flex;gap:16px;flex-wrap:wrap">'+cat(d.categories.in,'D\'où vient l\'argent')+cat(d.categories.out,'Où il part')+'</div>'
  :'<p class="sub" style="margin:8px 0 0">Aucune opération sur cette période. Le suivi se remplit tout seul dès votre première opération.</p>')}
 var OW={d:null,info:null};
-async function openOw(f){show('ow');$('ow_msg').className='msg';await owLoad();flLoad();if(f){var e=$(f==='cash'?'ow_cash':'ow_fl');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}}
+async function openOw(f){if(!SHOW_CRYPTO){show('dash');return}show('ow');$('ow_msg').className='msg';await owLoad();flLoad();if(f){var e=$(f==='cash'?'ow_cash':'ow_fl');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}}
 async function owLoad(){try{OW.d=await api('/api/omniwallet');try{OW.info=await api('/api/exchange/info')}catch(e){}owPaint()}catch(e){msg('ow_msg',e.message)}}
 function owPaint(){var d=OW.d;if(!d)return;var cr=d.crypto||[];
  var h='<div class="mkbox" style="margin:10px 0"><small style="opacity:.7">Solde FCFA</small><div style="font-size:26px;font-weight:800">'+fmt(d.balance)+'</div>'+(cr.length?'<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'+cr.map(function(x){return '<span class="mkbox" style="margin:0;padding:6px 10px"><b>'+escH(String(x.qty))+'</b> '+escH(x.asset)+'</span>'}).join('')+'</div>':'<small style="opacity:.7">Aucune crypto pour le moment.</small>')+'</div>'
@@ -4490,7 +4484,7 @@ function owPaint(){var d=OW.d;if(!d)return;var cr=d.crypto||[];
  +(d.cashPending?'<p class="sub" style="color:var(--warn)">Un retrait de '+fmt(d.cashPending.amount)+' est déjà en attente. Un nouveau code remplacera l\'ancien.</p>':'')
  +'<label>Montant (FCFA)</label><input id="ow_am" type="number" min="100" value="5000"><button class="pri" onclick="owCash()">Générer mon code de retrait</button><div id="ow_cres"></div><button class="lnk" onclick="openCash()">Mes retraits en espèces →</button></div>'
  +'<div class="mkbox" style="margin:12px 0"><b>👛 Mes portefeuilles</b>'+((d.book||[]).length?d.book.map(function(x,i){var sh=x.address.length>22?x.address.slice(0,10)+'…'+x.address.slice(-6):x.address;return '<div class="tx" style="display:block;margin-top:8px"><div><b>'+escH(x.label)+'</b><small>'+(x.kind==='crypto'?escH(x.asset)+' · '+escH(x.network):'Mobile Money · '+escH(String(x.network).toUpperCase()))+' · '+escH(sh)+'</small></div><div class="row" style="margin-top:6px"><button class="sec" style="margin:0" onclick="owSend('+i+')">Envoyer ici</button><button class="sec" style="margin:0" onclick="owDel('+i+')">Retirer</button></div></div>'}).join(''):'<p class="sub" style="margin:6px 0">Enregistrez vos adresses crypto et numéros Mobile Money pour retirer en deux touches.</p>')
- +'<h2 style="margin-top:14px;font-size:15px">Ajouter un portefeuille</h2><label>Type</label><select id="ow_k" onchange="owKind()"><option value="crypto">Adresse crypto</option><option value="mobile">Mobile Money</option></select><label>Nom (ex : Mon Ledger, Maman)</label><input id="ow_l" maxlength="40"><div id="ow_f"></div><button class="pri" onclick="owAdd()">Enregistrer</button></div>'
+ +'<h2 style="margin-top:14px;font-size:15px">Ajouter un portefeuille</h2><label>Type</label><select id="ow_k" onchange="owKind()"><option value="mobile">Mobile Money</option></select><label>Nom (ex : Mon Ledger, Maman)</label><input id="ow_l" maxlength="40"><div id="ow_f"></div><button class="pri" onclick="owAdd()">Enregistrer</button></div>'
  +'<div id="ow_fl" class="mkbox" style="margin:12px 0"><b>📊 Entrées / sorties</b></div>';
  $('ow_body').innerHTML=h;owKind();flPaintAllOw()}
 function flPaintAllOw(){var e=$('ow_fl');if(e&&FL.data)e.innerHTML='<b>📊 Entrées / sorties</b>'+flHtml()}

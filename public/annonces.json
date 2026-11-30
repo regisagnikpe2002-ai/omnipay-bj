@@ -4,11 +4,6 @@
   "items": [
     {
       "tag": "Nouveau",
-      "title": "Recharge crypto par Binance",
-      "text": "Envoyez des USDT (réseau TRC20 ou BEP20) vers l'adresse affichée, puis collez le hash de la transaction. Votre solde est crédité après vérification."
-    },
-    {
-      "tag": "Nouveau",
       "title": "PI-SPI avec MTN, Moov et Celtiis",
       "text": "Choisissez votre opérateur, scannez le QR PI-SPI et écrivez votre identifiant OM dans le motif de paiement."
     },
@@ -16,11 +11,6 @@
       "tag": "Info",
       "title": "Personnalisez votre accueil",
       "text": "Touchez votre avatar sous votre solde pour choisir un avatar et afficher ou masquer des blocs de l'accueil."
-    },
-    {
-      "tag": "Nouveau",
-      "title": "Cours crypto et défis à l'accueil",
-      "text": "Suivez Bitcoin, Ethereum, BNB, XRP et Solana en direct (cours indicatifs) et relevez des défis pour gagner des points."
     },
     {
       "tag": "Nouveau",
