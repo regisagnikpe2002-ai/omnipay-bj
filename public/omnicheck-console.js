@@ -61,13 +61,15 @@
     try {
       var d = await api("/api/omnicheck/contracts"), L = d.contracts || [];
       $("ctc_l").innerHTML = L.length ? L.map(function (c) {
-        return '<div class="kp" style="margin:8px 0"><b>' + esc(c.company) + '</b> · ' + esc(c.status) + '<br><small>' + esc(c.contact_name) + ' · ' + esc(c.phone) + ' · ' + esc(c.email || "") + (c.ifu ? ' · IFU ' + esc(c.ifu) : '') + (c.site ? ' · ' + esc(c.site) : '') + ' · ' + c.keys + ' clé(s)</small>'
+        return '<div class="kp" style="margin:8px 0"><b>' + esc(c.company) + '</b> · ' + esc(c.status) + '<br><small>' + esc(c.contact_name) + ' · ' + esc(c.phone) + ' · ' + esc(c.email || "") + (c.ifu ? ' · IFU ' + esc(c.ifu) : '') + (c.site ? ' · ' + esc(c.site) : '') + ' · ' + c.keys + ' clé(s)<br>Dépôts : ' + f(c.deposited) + ' · Identité : ' + (c.kyc_status === "verified" ? "✅ vérifiée" : "⚠️ non vérifiée") + '</small>'
           + '<div class="row" style="margin-top:6px"><input id="ctc_c' + esc(c.id) + '" type="number" placeholder="Plafond/jour" value="' + (c.day_cap_xof != null ? c.day_cap_xof : d.defaultCapXof) + '" style="max-width:140px"><button class="sec" onclick="ctcSet(\'' + esc(c.id) + '\',\'approve\')">Valider</button><button class="sec" onclick="ctcSet(\'' + esc(c.id) + '\',\'suspend\')">Suspendre</button><button class="sec" onclick="ctcSet(\'' + esc(c.id) + '\',\'reject\')">Refuser</button></div></div>';
       }).join("") : '<p class="mut">Aucun contrat reçu.</p>';
     } catch (x) { $("ctc_e").textContent = x.message; }
   };
   window.ctcSet = async function (id, action) {
     if (!confirm("Confirmer : " + action + " ?")) return;
-    try { await api("/api/omnicheck/contracts/" + id, { action: action, dayCapXof: $("ctc_c" + id).value }); await ctcLoad(); } catch (x) { $("ctc_e").textContent = x.message; }
+    try { await api("/api/omnicheck/contracts/" + id, { action: action, dayCapXof: $("ctc_c" + id).value }); await ctcLoad(); } catch (x) {
+      if (x.message.indexOf("Validation refusée") === 0 && confirm(x.message + "\nForcer quand même ?")) { try { await api("/api/omnicheck/contracts/" + id, { action: action, dayCapXof: $("ctc_c" + id).value, force: true }); await ctcLoad(); } catch (y) { $("ctc_e").textContent = y.message; } }
+      else $("ctc_e").textContent = x.message; }
   };
 })();

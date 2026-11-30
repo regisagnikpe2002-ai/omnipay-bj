@@ -85,6 +85,8 @@ router.post("/contract", requireAuth, async (req, res) => {
     const b = req.body || {}, company = clean(b.company, 120), ifu = clean(b.ifu, 40), contact = clean(b.contactName, 120), phone = clean(b.phone, 30), site = clean(b.site, 200);
     if (company.length < 2 || contact.length < 2 || phone.length < 8) return res.status(400).json({ error: "Indiquez l'entreprise, le responsable et un téléphone." });
     if (b.accept !== true) return res.status(400).json({ error: "Vous devez accepter les conditions du contrat." });
+    const fd = await require("../lib/firstDepositGate.js").status(String(req.user.userId));
+    if (!fd.unlocked) return res.status(403).json({ firstDepositRequired: true, min: fd.min, error: `Faites d'abord votre premier dépôt (minimum ${fd.min} FCFA) : il active votre compte et prouve votre identité.` });
     const ex = await ac.get(req.user.userId);
     if (ex && ex.status === "approved") return res.status(409).json({ error: "Contrat déjà validé." });
     if (ex && ex.status === "suspended") return res.status(403).json({ error: "Contrat suspendu. Contactez OMNIPAY." });
