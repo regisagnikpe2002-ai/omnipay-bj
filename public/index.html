@@ -356,7 +356,7 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
     <div class="lgp" id="lgp" role="region" aria-label="Présentation OMNIPAY">
       <div class="br">OMNI<b>PAY</b></div>
       <div class="sl on"><span class="kk">Application de paiement</span><h2>Votre argent,<br>partout au <em>Bénin.</em></h2><p>Déposez, retirez et payez avec MTN, Moov et Celtiis.</p><div class="ft"><span>Dépôt</span><span>Retrait</span><span>Paiement</span></div></div>
-      <div class="sl"><span class="kk">Cartes cadeaux</span><h2>Achetez vos<br><em>cartes cadeaux.</em></h2><p>Cartes cadeaux et recharges dans la même application.</p><div class="ft"><span>Cartes cadeaux</span><span>Recharges</span></div></div>
+      <div class="sl"><span class="kk">Recharges</span><h2>Rechargez<br><em>en un instant.</em></h2><p>Crédit et forfaits MTN, Moov et Celtiis dans la même application.</p><div class="ft"><span>Recharges</span><span>Numéros</span></div></div>
       <div class="sl"><span class="kk">Pour les commerçants</span><h2>Encaissez vos clients<br><em>en un instant.</em></h2><p>Terminal d'encaissement, codes cash et espace entreprise.</p><div class="ft"><span>Terminal</span><span>Codes cash</span><span>Entreprise</span></div></div>
       <div class="dt" id="lgp_d"><button type="button" aria-label="Affiche 1" aria-current="true"></button><button type="button" aria-label="Affiche 2"></button><button type="button" aria-label="Affiche 3"></button></div>
     </div>
@@ -3840,8 +3840,8 @@ const NET_ST={supervised:['Actif · supervisé','var(--mint)'],configuration_req
 /* ===== Recharger & payer : vitrine par opérateur (bannières, simulation, mode d'emploi) ===== */
 var NET={k:'mtn',tk:null,gift:null,bn:0,timer:null};
 var NET_OPS={mtn:'MTN',moov:'Moov',celtiis:'Celtiis'};
-var NET_CH=[['mtn','MTN','MTN'],['moov','Moov','Moov'],['celtiis','Celtiis','Celtiis'],['pispi','PI-SPI','PI-SPI'],['crypto','Crypto',null,'🪙'],['gift','Cartes',null,'🎁']];
-var NET_BN=[{t:'🎁 OMNIGIFT',x:'Vendez vos cartes Steam, Apple, Google Play… payées en FCFA sur votre solde.',k:'gift'},{t:'🛒 Cartes cadeaux avec CoinGate',x:'Achetez Amazon, Netflix, Steam, Spotify… payées en crypto chez notre partenaire CoinGate, livraison instantanée.',k:'coingate'},{t:'🪙 Crypto',x:'Vendez votre crypto et recevez des FCFA sur MTN, Moov ou Celtiis.',k:'crypto'},{t:'⚡ Comment marche OMNIPAY',x:'Rechargez, payez ou échangez, puis retirez sur votre Mobile Money.',k:'how'}];
+var NET_CH=[['mtn','MTN','MTN'],['moov','Moov','Moov'],['celtiis','Celtiis','Celtiis'],['pispi','PI-SPI','PI-SPI']];
+var NET_BN=[{t:'⚡ Comment marche OMNIPAY',x:'Rechargez, payez ou échangez, puis retirez sur votre Mobile Money.',k:'how'}];
 function netLogo(c){return c[2]?giftLogo(c[2],40,0):'<span style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:var(--card2);font-size:20px">'+c[3]+'</span>'}
 function netChips(){var h=NET_CH.map(function(c){var on=c[0]===NET.k;return '<button onclick="netPick(\''+c[0]+'\')" style="flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;margin:0;border-radius:14px;border:2px solid '+(on?'var(--mint)':'var(--line)')+';background:var(--card);cursor:pointer">'+netLogo(c)+'<small style="font-weight:700">'+escH(c[1])+'</small></button>'}).join('');$('net_ch').innerHTML=h}
 var NET_BG={gift:'linear-gradient(135deg,#1f7a4d,#2f9e6a)',coingate:'linear-gradient(135deg,#143a8a,#2563eb)',crypto:'linear-gradient(135deg,#b45309,#f59e0b)',how:'linear-gradient(135deg,#0f2a5c,#0f6b63)'};
@@ -4217,7 +4217,7 @@ async function p2pAns(id,yes){try{var r=await api('/api/orders/mine/'+id+(yes?'/
 var GF_SEL=null,GF_RATES=[];
 function giftTab(t){$('gf_sell').classList.toggle('hide',t!=='sell');$('gf_buy').classList.toggle('hide',t!=='buy')}
 function giftBack(){GF_SEL=null;$('gf_form').classList.add('hide');$('gf_list').classList.remove('hide')}
-async function openGift(){show('gift');giftTab('sell');giftBack();$('gf_o').className='msg';$('gf_p').value='';
+async function openGift(){show('dash');return;show('gift');giftTab('sell');giftBack();$('gf_o').className='msg';$('gf_p').value='';
   try{var c=await api('/api/omnigift/catalog');GF_RATES=c.sell.rates||[];
     var pt=(c.buy&&c.buy.partner)||null;$('gf_bl').innerHTML=pt?'<a class="tile" href="'+escH(pt.url)+'" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;text-decoration:none;margin:8px 0;text-align:left">'+giftLogo(pt.name,48)+'<span><b>'+escH(pt.name)+' · Cartes cadeaux</b><br><small>'+escH(pt.note)+'</small></span></a><p class="sub">Le lien s\'ouvre sur le site de '+escH(pt.name)+'. OMNIPAY ne reçoit ni ne voit votre achat.</p>':'<p class="sub">Bientôt disponible.</p>';
     $('gf_n').textContent="Le code n'est lisible que par OMNIPAY. Délai de sécurité avant crédit : "+c.sell.holdHours+" h. Ne soumettez jamais un code déjà utilisé.";
