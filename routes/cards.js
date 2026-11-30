@@ -62,7 +62,8 @@ router.post("/", requireAuth, async (req, res) => {
     if (!rows.length) return res.status(400).json({ error: `Solde insuffisant : la création coûte ${fee} FCFA.` });
     const cardId = rows[0].id;
     try {
-      const r = await p.create({ cardId, userId: uid, label });
+      const brand = /^(VISA|MASTERCARD)$/.test(String(b.brand || "").toUpperCase()) ? String(b.brand).toUpperCase() : "VISA";
+      const r = await p.create({ cardId, userId: uid, label, brand });
       const [c] = await sql()`UPDATE omni_cards SET status = 'active', provider_card_id = ${r.providerCardId}, last4 = ${r.last4}, brand = ${r.brand}, expiry = ${r.expiry}, is_test = ${Boolean(r.test)} WHERE id = ${cardId}::uuid RETURNING *`;
       res.status(201).json({ card: pub(c), newBalance: Number(rows[0].balance) });
     } catch (e) { // l'émetteur a refusé : on rembourse les frais, atomiquement

@@ -238,7 +238,7 @@ body.lg #demo{display:block}
 .ottabs{display:flex;gap:6px;margin:12px 0;overflow-x:auto}.ottab{width:auto;margin:0;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-weight:600;white-space:nowrap}
 .ottab.on{background:linear-gradient(160deg,#17c98f,#0f9d73);color:#fff;border-color:transparent}
 /* OMNIPAY = trésorerie : on masque ce qui appartient à OMNIMARKET (réafficher : TREASURY=false) */
-body.tre #prm,body.tre #dj,body.tre #otc,body.tre #hc,body.tre #dmk,body.tre #p2p_c,body.tre .ca[onclick*="openCard("],body.tre [onclick*="openCard("],body.tre [onclick*="openGift("],body.tre [onclick*="openOt("],body.tre [onclick*="openSubs("],body.tre [onclick*="openAff("]{display:none!important}
+body.tre #prm,body.tre #dj,body.tre #otc,body.tre #hc,body.tre #dmk,body.tre #p2p_c,body.tre [onclick*="openGift("],body.tre [onclick*="openOt("],body.tre [onclick*="openSubs("],body.tre [onclick*="openAff("]{display:none!important}
 
 /* Dépôt / retrait : étapes, récapitulatif, suivi, garanties */
 .iosteps{display:flex;align-items:flex-start;margin:6px 0 14px}.iosteps .st{flex:1;text-align:center;position:relative;font-size:11.5px;font-weight:600;line-height:1.2;color:var(--mut,#98a2b3)}
@@ -296,6 +296,20 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
 .prr{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:12px 14px;background:transparent;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer;margin:0;border-radius:0}.prr:last-child{border-bottom:0}
 .pri2{width:40px;height:40px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;flex:none}.pri2 svg{width:22px;height:22px}
 .prt{flex:1;min-width:0}.prt b{display:block;font-size:15px}.prt small{display:block;color:var(--mut);font-size:13px}.prc{color:var(--mut);font-size:22px}
+
+/* Accueil v2 : groupes de boutons + carte virtuelle */
+.hx{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 18px}
+.hx button{margin:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;font-weight:700;line-height:1.15;color:var(--txt);text-align:center;cursor:pointer;transition:transform .12s}
+.hx button:active{transform:scale(.95)}
+.hx button i{font-style:normal;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:21px;color:#fff;background:var(--c1,#2563eb)}
+.hx.big button{padding:14px 4px 12px}.hx.big button i{width:52px;height:52px;border-radius:16px;font-size:24px}
+.cvx{border-radius:20px;padding:18px;color:#fff;background:linear-gradient(135deg,#0b1f4d 0%,#143a8a 55%,#0f6b63 100%);box-shadow:0 12px 30px rgba(10,30,70,.28);margin:0 0 18px;position:relative;overflow:hidden;cursor:pointer}
+.cvx:after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.07)}
+.cvx .t{display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:1px}
+.cvx .chip{width:38px;height:28px;border-radius:7px;background:linear-gradient(135deg,#f5d77a,#c79a2c);margin:18px 0 8px}
+.cvx .n{font-size:18px;letter-spacing:3px;font-weight:700}
+.cvx .b{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px;font-size:12px;opacity:.95}
+.cvx .nw{font-weight:900;font-style:italic;letter-spacing:.5px;font-size:15px}
 </style>
 <button id="olfab" class="hide" aria-label="OLATOUNDE, assistante OMNIPAY. Touchez pour discuter, glissez pour déplacer."><img src="/olatounde-avatar.svg" alt="OLATOUNDE" onerror="this.style.display='none'"><i class="olon"></i></button><div id="olhint" class="hide">Glissez-moi où vous voulez sur l'écran. Touchez-moi pour discuter.</div>
 <script>
@@ -441,18 +455,27 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
     <div class="card" id="dmk" style="margin-bottom:16px"><h2>📈 Cours crypto en direct</h2><div id="dmk_l"><p class="sub" style="margin:0">Chargement des cours…</p></div><p class="sub" id="dmk_t" style="margin:8px 0 0;font-size:12px"></p>
       <div id="dmk_c" class="chc" style="margin-top:10px;cursor:pointer" onclick="openChl()"><b>🏆 Défis</b><br><small id="dmk_cs">Relevez des défis et gagnez des points.</small></div>
       <div class="row" style="margin-top:10px"><button class="sec" style="margin:0" onclick="openMk()">Tous les marchés</button><button class="sec" style="margin:0" onclick="openHist()">🕘 Historique</button></div></div>
-    <div class="grp ex">Trésorerie</div>
-    <div class="rb ex">
-      <button class="tile p" onclick="openIO('pd')"><span>⬇️</span>Déposer</button>
-      <button class="tile" onclick="openIO('out')"><span>⬆️</span>Retirer</button>
-      <button class="tile" onclick="show('xfer')"><span>↗️</span>Payer</button>
-      <button class="tile" onclick="openTerm()"><span>🧾</span>Encaisser<br>code terminal</button>
-      <button class="tile" onclick="openQr()"><span>▦</span>Lien / QR</button>
-      <button class="tile" onclick="openHist()"><span>🕘</span>Historique</button>
-      <button class="tile" onclick="openRc()"><span>🧾</span>Reçus</button>
-      <button class="tile" onclick="openApi()"><span>⌘</span>API</button>
-      <button class="tile" onclick="openBz()"><span>🏪</span>Business<br>paie en lot</button>
-      <button class="tile" onclick="openVn()"><span>📱</span>OMNINUM<br>numéros virtuels</button>
+    <div class="cvx" onclick="openCard()"><div class="t"><span>OMNIPAY</span><span style="font-size:11px;opacity:.85">CARTE VIRTUELLE</span></div><div class="chip"></div><div class="n">•••• •••• •••• ••••</div><div class="b"><span>Visa ou Mastercard<br><small style="opacity:.8">Payez en ligne depuis votre solde</small></span><span class="nw">Créer ›</span></div></div>
+    <div class="grp ex">Mon argent</div>
+    <div class="hx big">
+      <button onclick="openIO('pd')" style="--c1:linear-gradient(135deg,#17c98f,#0f9d6e)"><i>⬇️</i>Déposer</button>
+      <button onclick="openIO('out')" style="--c1:linear-gradient(135deg,#f59e0b,#d97706)"><i>⬆️</i>Retirer</button>
+      <button onclick="show('xfer')" style="--c1:linear-gradient(135deg,#3b82f6,#1d4ed8)"><i>↗️</i>Payer</button>
+      <button onclick="openHist()" style="--c1:linear-gradient(135deg,#8b5cf6,#6d28d9)"><i>🕘</i>Historique</button>
+    </div>
+    <div class="grp ex">Encaisser</div>
+    <div class="hx">
+      <button onclick="openTerm()" style="--c1:#0f766e"><i>🧾</i>Code<br>terminal</button>
+      <button onclick="openQr()" style="--c1:#0369a1"><i>▦</i>Lien / QR</button>
+      <button onclick="openRc()" style="--c1:#4f46e5"><i>📄</i>Reçus</button>
+      <button onclick="openApi()" style="--c1:#7c3aed"><i>⌘</i>API<br>marchands</button>
+    </div>
+    <div class="grp ex">Services</div>
+    <div class="hx">
+      <button onclick="openCard()" style="--c1:#143a8a"><i>💳</i>Carte<br>virtuelle</button>
+      <button onclick="openVn()" style="--c1:#0891b2"><i>📱</i>OMNINUM</button>
+      <button onclick="openBz()" style="--c1:#b45309"><i>🏪</i>Business<br>paie en lot</button>
+      <button onclick="openFcf()" style="--c1:#be185d"><i>📶</i>Recharges</button>
     </div>
     <div id="ops_g" class="hide"><div id="ops_b"></div></div>
     <div id="gd_g" class="hide"><div id="gd_l"></div><p id="gd_w"></p></div>
@@ -970,13 +993,15 @@ curl -X POST https://www.omnipay-bj.com/api/v1/payment-requests \
     <button class="sec" onclick="show('dash')">← Retour</button>
   </section>
   <section id="card" class="card hide">
-    <h1>Ma carte OMNIPAY</h1><p class="sub">Votre carte d'identité de paiement : donnez votre identifiant ou votre alias pour recevoir de l'argent d'un autre client OMNIPAY.</p>
+    <h1>Carte virtuelle</h1><p class="sub">Votre carte d'identité de paiement : donnez votre identifiant ou votre alias pour recevoir de l'argent d'un autre client OMNIPAY.</p>
     <div id="vc" style="border-radius:20px;padding:20px;color:#fff;background:linear-gradient(135deg,#143a8a,#0f6b63);box-shadow:0 10px 28px rgba(15,40,90,.25);margin:6px 0 14px">
       <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:1px"><span>OMNIPAY</span><span style="font-size:11px;opacity:.85;letter-spacing:.5px">CARTE CLIENT</span></div>
       <div id="vc_id" style="font-size:22px;font-weight:800;letter-spacing:2px;margin:26px 0 6px;word-break:break-all">—</div>
       <div id="vc_nm" style="font-size:14px;opacity:.95">—</div>
       <div id="vc_al" style="font-size:11px;opacity:.8;margin-top:6px;word-break:break-all"></div>
     </div>
+    <div class="grp">Choisissez votre réseau</div>
+    <div class="hx" style="grid-template-columns:1fr 1fr"><button id="bd_v" onclick="vcBrand('VISA')" style="--c1:#1a1f71"><i style="width:auto;padding:0 14px;font-style:italic;font-weight:900">VISA</i>Visa</button><button id="bd_m" onclick="vcBrand('MASTERCARD')" style="--c1:#eb001b"><i style="width:auto;padding:0 12px;font-weight:900;font-size:13px">MASTERCARD</i>Mastercard</button></div>
     <div class="row" style="margin:0 0 10px"><button class="pri" style="margin:0" onclick="openVcs()">💳 Mes cartes virtuelles</button></div>
     <p class="sub" style="font-size:13px">Ce n'est pas encore une carte Visa ou Mastercard utilisable chez les commerçants : elle fonctionne entre clients OMNIPAY. La carte bancaire virtuelle nécessite un partenaire émetteur ; dites-nous si vous la voulez, nous vous préviendrons dès son ouverture.</p>
     <button class="pri" onclick="cardRequest()">Je veux la carte virtuelle</button>
@@ -4336,10 +4361,11 @@ async function openVcs(){show('vcs');msg('vcs_msg','',true);await vcLoad()}
 async function vcLoad(){try{var d=await api('/api/cards');VCD=d;
   $('vcs_s').textContent=d.available?('Créez une carte, alimentez-la depuis votre solde OMNIPAY. Création : '+fmt(d.fee)+(d.test?' · MODE DÉMONSTRATION : cartes de test, inutilisables chez un commerçant.':'')):'Les cartes virtuelles ouvrent bientôt. Nous vous préviendrons dès leur ouverture.';
   $('vcs_new').style.display=d.available&&d.cards.length<d.max?'':'none';
-  $('vcs_l').innerHTML=d.cards.map(function(c){return '<div class="tx" style="display:block;margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>'+escH(c.label)+(c.test?' <small>(TEST)</small>':'')+'</b><small>'+(c.status==='frozen'?'❄ gelée':'● active')+'</small></div>'
+  $('vcs_l').innerHTML=d.cards.map(function(c){return '<div class="cvx" style="cursor:default;margin-bottom:6px"><div class="t"><span>OMNIPAY</span><span class="nw">'+escH(c.test?'TEST':(c.brand||''))+'</span></div><div class="chip"></div><div class="n">•••• •••• •••• '+escH(c.last4||'')+'</div><div class="b"><span>'+escH(c.holder||'')+'</span><span>exp. '+escH(c.expiry||'')+'</span></div></div><div class="tx" style="display:block;margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>'+escH(c.label)+(c.test?' <small>(TEST)</small>':'')+'</b><small>'+(c.status==='frozen'?'❄ gelée':'● active')+'</small></div>'
    +'<div style="font-size:12px;opacity:.8">'+escH(c.publicNumber||'')+(c.holder?' · '+escH(c.holder):'')+'</div><div style="font-size:18px;letter-spacing:2px;margin:6px 0" id="vc_pan_'+c.id+'">•••• •••• •••• '+escH(c.last4||'')+'</div><small>Solde carte : <b>'+fmt(c.balance)+'</b> · exp. '+escH(c.expiry||'')+'</small>'
    +'<div class="row" style="margin-top:8px"><button class="sec" style="margin:0;padding:6px 10px;width:auto" onclick="vcFund(\''+c.id+'\')">Alimenter</button><button class="sec" style="margin:0;padding:6px 10px;width:auto" onclick="vcReveal(\''+c.id+'\')">Afficher</button><button class="sec" style="margin:0;padding:6px 10px;width:auto" onclick="vcAct(\''+c.id+'\',\''+(c.status==='frozen'?'unfreeze':'freeze')+'\')">'+(c.status==='frozen'?'Dégeler':'Geler')+'</button><button class="sec" style="margin:0;padding:6px 10px;width:auto" onclick="vcClose(\''+c.id+'\')">Clôturer</button></div></div>'}).join('')||(d.available?'<p class="sub">Aucune carte pour le moment.</p>':'')}catch(e){msg('vcs_msg',e.message)}}
-async function vcNew(){var l=prompt('Nom de la carte (ex. Netflix, Achats en ligne)','Ma carte');if(l===null)return;try{var r=await api('/api/cards',{body:{label:l}});if(S.wallet&&r.newBalance!=null)S.wallet.balance=r.newBalance;msg('vcs_msg','Carte créée.',true);await vcLoad();try{await refresh()}catch(e){}}catch(e){msg('vcs_msg',e.message)}}
+var VC_BRAND='VISA';function vcBrand(b){VC_BRAND=b;['bd_v','bd_m'].forEach(function(i){var e=$(i);if(e)e.style.outline=(i==='bd_v')===(b==='VISA')?'2px solid var(--mint)':'none'});msg('card_msg','Réseau choisi : '+(b==='VISA'?'Visa':'Mastercard')+'. Ouvrez « Mes cartes virtuelles » pour créer la carte.',true)}
+async function vcNew(){var l=prompt('Nom de la carte (ex. Netflix, Achats en ligne)','Ma carte');if(l===null)return;try{var r=await api('/api/cards',{body:{label:l,brand:VC_BRAND}});if(S.wallet&&r.newBalance!=null)S.wallet.balance=r.newBalance;msg('vcs_msg','Carte créée.',true);await vcLoad();try{await refresh()}catch(e){}}catch(e){msg('vcs_msg',e.message)}}
 async function vcFund(id){var a=prompt('Montant à mettre sur la carte (FCFA) ?');if(!a)return;try{await api('/api/cards/'+id+'/fund',{body:{amount:parseInt(a,10)}});msg('vcs_msg','Carte alimentée.',true);await vcLoad();try{await refresh()}catch(e){}}catch(e){msg('vcs_msg',e.message)}}
 async function vcReveal(id){try{var d=await api('/api/cards/'+id+'/reveal',{method:'POST',body:{}});var el=$('vc_pan_'+id);el.textContent=d.pan.replace(/(\d{4})(?=\d)/g,'$1 ')+'  CVV '+d.cvv+'  '+d.expiry;setTimeout(function(){vcLoad()},30000);msg('vcs_msg',(d.test?'Carte de TEST. ':'')+'Ces informations se masquent dans 30 secondes. Ne les partagez jamais.',true)}catch(e){msg('vcs_msg',e.message)}}
 async function vcAct(id,act){try{var r=await api('/api/cards/'+id+'/'+act,{method:'POST',body:{}});msg('vcs_msg',r.message,true);await vcLoad()}catch(e){msg('vcs_msg',e.message)}}
