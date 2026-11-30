@@ -51,4 +51,23 @@
     $("pcs_e").textContent = "";
     try { var m = ($("pcs_m").value || "").trim(); if (!m) throw new Error("Saisissez une adresse e-mail."); await api("/api/otp/admin/test", { email: m }); $("pcs_e").style.color = "#17c98f"; $("pcs_e").textContent = "Mail de test envoyé à " + m + "."; } catch (x) { $("pcs_e").style.color = ""; err(x); }
   };
+
+  /* Contrats API : validation avant que les clés fonctionnent */
+  var ct = document.createElement("div"); ct.className = "card"; ct.id = "ctc";
+  ct.innerHTML = '<h2>Contrats API (OMNIMARKET et marchands)</h2><p class="mut">Une clé API ne fonctionne qu\'après votre validation. Fixez le plafond journalier (FCFA) puis validez.</p><button class="sec" onclick="ctcLoad()">Actualiser</button><div id="ctc_l" style="margin-top:8px"></div><div id="ctc_e" class="bad"></div>';
+  card.parentNode.insertBefore(ct, card);
+  window.ctcLoad = async function () {
+    $("ctc_e").textContent = "";
+    try {
+      var d = await api("/api/omnicheck/contracts"), L = d.contracts || [];
+      $("ctc_l").innerHTML = L.length ? L.map(function (c) {
+        return '<div class="kp" style="margin:8px 0"><b>' + esc(c.company) + '</b> · ' + esc(c.status) + '<br><small>' + esc(c.contact_name) + ' · ' + esc(c.phone) + ' · ' + esc(c.email || "") + (c.ifu ? ' · IFU ' + esc(c.ifu) : '') + (c.site ? ' · ' + esc(c.site) : '') + ' · ' + c.keys + ' clé(s)</small>'
+          + '<div class="row" style="margin-top:6px"><input id="ctc_c' + esc(c.id) + '" type="number" placeholder="Plafond/jour" value="' + (c.day_cap_xof != null ? c.day_cap_xof : d.defaultCapXof) + '" style="max-width:140px"><button class="sec" onclick="ctcSet(\'' + esc(c.id) + '\',\'approve\')">Valider</button><button class="sec" onclick="ctcSet(\'' + esc(c.id) + '\',\'suspend\')">Suspendre</button><button class="sec" onclick="ctcSet(\'' + esc(c.id) + '\',\'reject\')">Refuser</button></div></div>';
+      }).join("") : '<p class="mut">Aucun contrat reçu.</p>';
+    } catch (x) { $("ctc_e").textContent = x.message; }
+  };
+  window.ctcSet = async function (id, action) {
+    if (!confirm("Confirmer : " + action + " ?")) return;
+    try { await api("/api/omnicheck/contracts/" + id, { action: action, dayCapXof: $("ctc_c" + id).value }); await ctcLoad(); } catch (x) { $("ctc_e").textContent = x.message; }
+  };
 })();

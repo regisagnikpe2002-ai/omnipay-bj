@@ -22,6 +22,7 @@ const refOf = (id) => "OMP-R" + String(id).replace(/-/g, "").slice(0, 10).toUppe
 const newKey = () => "opk_live_" + Array.from(crypto.randomBytes(40), (b) => B62[b % 62]).join("");
 const newToken = () => Array.from(crypto.randomBytes(10), (b) => ALPHA[b % ALPHA.length]).join("");
 const mw = require("../lib/merchantWebhook.js");
+const ac = require("../lib/apiContracts.js");
 const KEY_RE = /^opk_live_[A-Za-z0-9]{40}$/;
 
 let ready = null;
@@ -77,6 +78,31 @@ router.delete("/keys/:id", requireAuth, async (req, res) => {
   } catch (e) { console.error("API_KEY_DEL", e.message); res.status(500).json({ error: "Erreur serveur." }); }
 });
 
+// ---- contrat d'accès (la clé ne marche qu'après validation par l'administrateur) ----
+router.post("/contract", requireAuth, async (req, res) => {
+  try {
+    await ac.ensure();
+    const b = req.body || {}, company = clean(b.company, 120), ifu = clean(b.ifu, 40), contact = clean(b.contactName, 120), phone = clean(b.phone, 30), site = clean(b.site, 200);
+    if (company.length < 2 || contact.length < 2 || phone.length < 8) return res.status(400).json({ error: "Indiquez l'entreprise, le responsable et un téléphone." });
+    if (b.accept !== true) return res.status(400).json({ error: "Vous devez accepter les conditions du contrat." });
+    const ex = await ac.get(req.user.userId);
+    if (ex && ex.status === "approved") return res.status(409).json({ error: "Contrat déjà validé." });
+    if (ex && ex.status === "suspended") return res.status(403).json({ error: "Contrat suspendu. Contactez OMNIPAY." });
+    await sql()`INSERT INTO api_contracts (user_id, company, ifu, contact_name, phone, site, status)
+      VALUES (${req.user.userId}::uuid, ${company}, ${ifu || null}, ${contact}, ${phone}, ${site || null}, 'pending')
+      ON CONFLICT (user_id) DO UPDATE SET company = EXCLUDED.company, ifu = EXCLUDED.ifu, contact_name = EXCLUDED.contact_name,
+        phone = EXCLUDED.phone, site = EXCLUDED.site, status = 'pending', note = NULL, accepted_at = now(), updated_at = now()`;
+    res.status(201).json({ status: "pending", message: "Contrat reçu. Vos clés fonctionneront dès que OMNIPAY l'aura validé." });
+  } catch (e) { console.error("API_CONTRACT", e.message); res.status(500).json({ error: "Erreur serveur." }); }
+});
+router.get("/contract", requireAuth, async (req, res) => {
+  try {
+    const c = await ac.get(req.user.userId);
+    if (!c) return res.json({ status: "none" });
+    res.json({ status: c.status, company: c.company, dayCapXof: ac.capOf(c), note: c.note || null, validatedAt: c.validated_at });
+  } catch (e) { console.error("API_CONTRACT_GET", e.message); res.status(500).json({ error: "Erreur serveur." }); }
+});
+
 // ---- authentification par clé API ----
 const hits = new Map();
 function limited(id) {
@@ -92,7 +118,13 @@ async function keyAuth(req, res, next) {
     const r = await sql()`SELECT id, user_id FROM api_keys WHERE key_hash = ${sha(raw)} AND revoked_at IS NULL`;
     if (!r.length) return res.status(401).json({ error: "Clé API manquante ou invalide.", code: "invalid_key" });
     if (limited(r[0].id)) return res.status(429).json({ error: `Limite : ${RATE} requêtes par minute.`, code: "rate_limited" });
-    req.apiUser = r[0].user_id; req.apiKeyHash = sha(raw);
+    const ct = await ac.get(r[0].user_id);
+    if (!ct || ct.status !== "approved") {
+      const code = !ct ? "contract_required" : ct.status === "pending" ? "contract_pending" : "contract_" + ct.status;
+      const msg = { contract_required: "Signez d'abord le contrat API dans l'application.", contract_pending: "Contrat en cours de validation par OMNIPAY." }[code] || "Accès API non autorisé par OMNIPAY.";
+      return res.status(403).json({ error: msg, code });
+    }
+    req.apiUser = r[0].user_id; req.apiKeyHash = sha(raw); req.apiCap = ac.capOf(ct);
     sql()`UPDATE api_keys SET last_used_at = now() WHERE id = ${r[0].id}::uuid AND (last_used_at IS NULL OR last_used_at < now() - interval '1 minute')`.catch(() => {});
     next();
   } catch (e) { console.error("API_V1_AUTH", e.message); res.status(500).json({ error: "Erreur serveur." }); }
@@ -141,6 +173,8 @@ router.post("/payment-requests", keyAuth, async (req, res) => {
       const ex = (await q`SELECT token, amount, note, expires_at, status FROM pay_requests WHERE owner_id = ${req.apiUser}::uuid AND reference = ${reference}`)[0];
       if (ex) return res.status(200).json({ token: ex.token, reference, amount: ex.amount, note: ex.note, status: ex.status, expiresAt: ex.expires_at, link: `${base}/pay.html?t=${ex.token}`, existing: true });
     }
+    const used = Number((await q`SELECT COALESCE(SUM(COALESCE(amount, ${MAX()})),0)::bigint AS s FROM pay_requests WHERE owner_id = ${req.apiUser}::uuid AND created_at >= date_trunc('day', now())`)[0].s);
+    if (used + (amount == null ? MAX() : amount) > req.apiCap) return res.status(429).json({ error: `Plafond journalier de ${req.apiCap} FCFA atteint pour votre contrat.`, code: "daily_cap" });
     const open = (await q`SELECT count(*)::int AS n FROM pay_requests WHERE owner_id = ${req.apiUser}::uuid AND status = 'open' AND (expires_at IS NULL OR expires_at > now())`)[0].n;
     if (open >= 30) return res.status(429).json({ error: "Trop de demandes ouvertes (30)." });
     for (let i = 0; i < 5; i++) {

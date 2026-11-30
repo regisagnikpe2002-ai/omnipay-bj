@@ -1,3 +1,10 @@
+## Accès : contrat obligatoire
+
+Une clé API ne fonctionne qu'après **signature du contrat** (application OMNIPAY > API) puis **validation par OMNIPAY** (OMNICHECK > Contrats API).
+Avant validation, l'API répond `403` avec `code` = `contract_required`, `contract_pending`, `contract_suspended` ou `contract_rejected`.
+Chaque contrat a un **plafond journalier** (défaut 2 000 000 FCFA, variable `API_DEFAULT_DAY_CAP_XOF`) : au-delà, `429` avec `code: "daily_cap"`.
+Une demande sans montant compte pour le montant maximum dans ce plafond.
+
 # Payer avec OMNIPAY (MTN / Moov / Celtiis) sur OMNIMARKET
 
 1. Dans OMNIPAY : créer une clé API (`opk_live_…`, affichée une seule fois). La garder côté serveur OMNIMARKET, jamais dans le navigateur.
