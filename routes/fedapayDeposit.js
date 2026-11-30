@@ -80,7 +80,7 @@ router.post("/", requireAuth, async (req, res) => {
       const why = String(r.detail || "");
       const msg = /mode test|non configuré/i.test(why) ? "Le dépôt Mobile Money est momentanément indisponible. Réessayez dans quelques minutes."
         : /Numéro invalide/i.test(why) ? "Numéro invalide pour cet opérateur."
-        : "La demande a été refusée (numéro, montant ou service indisponible).";
+        : "La demande a été refusée (numéro, montant ou service indisponible). [F]";
       console.error("FEDAPAY_DEPOSIT_REFUSED", provider, why.slice(0, 160)); // jamais de clé ni de numéro dans ce message
       return res.status(400).json({ error: msg });
     }
