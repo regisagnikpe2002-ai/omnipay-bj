@@ -49,6 +49,19 @@ router.post("/request", requireAuth, async (req, res) => {
   } catch (e) { console.error("PAY_REQUEST", e.message); res.status(500).json({ error: "Erreur serveur." }); }
 });
 
+// Code terminal PERSONNEL : un code permanent par client (QR réutilisable, sans expiration) pour recevoir ou déposer par Mobile Money depuis n'importe quel téléphone, avec ou sans compte OMNIPAY.
+router.get("/terminal", requireAuth, async (req, res) => {
+  try {
+    await ensure(); const q = sql(), base = (process.env.PUBLIC_BASE_URL || "https://www.omnipay-bj.com").replace(/\/$/, "");
+    let r = await q`SELECT token FROM pay_requests WHERE owner_id = ${req.user.userId}::uuid AND note = 'Code terminal' AND amount IS NULL AND status = 'open' ORDER BY created_at LIMIT 1`;
+    for (let i = 0; i < 5 && !r.length; i++) {
+      r = await q`INSERT INTO pay_requests (token, owner_id, amount, note, expires_at) VALUES (${newToken()}, ${req.user.userId}::uuid, NULL, 'Code terminal', NULL) ON CONFLICT DO NOTHING RETURNING token`;
+    }
+    if (!r.length) return res.status(500).json({ error: "Erreur serveur." });
+    res.json({ code: r[0].token, link: `${base}/pay.html?t=${r[0].token}` });
+  } catch (e) { console.error("PAY_TERMINAL", e.message); res.status(500).json({ error: "Erreur serveur." }); }
+});
+
 router.get("/mine", requireAuth, async (req, res) => {
   try {
     await ensure();

@@ -872,6 +872,7 @@ curl -X POST https://www.omnipay-bj.com/api/v1/payment-requests \
     <div id="tm_st" class="tx" style="display:none"></div>
     <div id="tm_msg" class="msg"></div>
     <button class="pri" id="tm_go" onclick="termGo()">Envoyer la demande</button>
+    <div class="iosafe" id="tcode" style="margin:10px 0 14px"><b>🆔 Mon code terminal</b><p class="sub" style="margin:6px 0 8px;font-size:13px">Votre code permanent : toute personne peut vous payer ou déposer sur votre solde en Mobile Money (MTN, Moov, Celtiis), sans compte OMNIPAY.</p><div id="tcode_v" style="font:800 22px/1.2 ui-monospace,monospace;letter-spacing:.12em;text-align:center;padding:10px;border:1px dashed var(--line);border-radius:12px">…</div><div class="row" style="margin-top:8px"><button class="sec" style="margin:0" onclick="tcodeCopy()">Copier le lien</button><button class="sec" style="margin:0" onclick="tcodeShare()">Partager</button></div></div>
     <h2 style="margin-top:14px">Codes cash (espèces)</h2>
     <p class="sub" style="font-size:13px"><b>Retrait cash</b> : créez un code, donnez-le au commerçant qui vous remet les espèces. <b>Dépôt cash</b> : le commerçant crée le code après avoir reçu vos espèces, vous le saisissez ici. Le montant est bloqué à la création, rendu si le code expire (15 min) ou est annulé.</p>
     <div class="row"><input id="tc_am" placeholder="Montant (FCFA)" inputmode="numeric" autocomplete="off"><button class="pri" style="width:auto;margin:0;padding:0 16px" onclick="tcCreate()">Créer un code</button></div>
@@ -3956,7 +3957,11 @@ async function ppDeposit(){if(ppBusy)return;const am=parseInt($('pp_am').value,1
 /* ===== Terminal OMNIPRO ===== */
 let TM={t:null};
 const TM_ST={pending:'⏳ En attente de validation sur le téléphone',completed:'✅ Payé',failed:'❌ Refusé ou expiré'};
-async function openTerm(){show('term');$('tm_msg').className='msg';$('tc_msg').className='msg';$('tm_st').style.display='none';await termList();await tcList()}
+var TCODE=null;
+async function tcodeLoad(){try{TCODE=await api('/api/pay/terminal');$('tcode_v').textContent=TCODE.code.replace(/(.{5})(.{5})/,'$1 $2')}catch(e){$('tcode_v').textContent='Indisponible'}}
+function tcodeCopy(){if(!TCODE)return;try{navigator.clipboard.writeText(TCODE.link);msg('tm_msg','Lien copié.',true)}catch(e){prompt('Copiez ce lien :',TCODE.link)}}
+function tcodeShare(){if(!TCODE)return;var t='Payez-moi par Mobile Money (MTN, Moov, Celtiis) : '+TCODE.link;if(navigator.share)navigator.share({text:t}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}
+async function openTerm(){show('term');tcodeLoad();$('tm_msg').className='msg';$('tc_msg').className='msg';$('tm_st').style.display='none';await termList();await tcList()}
 async function termList(){try{const d=await api('/api/cashin/terminal/list');
   $('tm_list').innerHTML=d.sales.length?d.sales.map(x=>`<div class="tx"><div><b>${fmt(x.amount)}</b> · ${escH(String(x.op||'').toUpperCase())} ${escH(x.phone)}<small>${escH(x.note||'')}${x.note?' · ':''}${new Date(x.created_at).toLocaleString('fr-FR')} · ${escH(TM_ST[x.status]||x.status)}</small></div></div>`).join(''):'<p class="sub">Aucune vente pour le moment.</p>'}catch(e){}}
 async function termGo(){const am=parseInt($('tm_am').value.replace(/\s/g,''),10),ph=$('tm_ph').value.trim();
@@ -4139,8 +4144,14 @@ function giftLogo(b,sz,mr){sz=sz||44;mr=mr==null?12:mr;var sl=giftSlug(b),ini=es
   return '<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:'+sz+'px;height:'+sz+'px;border-radius:12px;background:'+col+';color:#fff;font-weight:700;font-size:'+Math.round(sz/3)+'px;flex:none;overflow:hidden;margin-right:'+mr+'px;box-shadow:0 1px 3px rgba(0,0,0,.25)">'+ini+'<img src="/api/omnigift/logo/'+sl+'" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'/logos/'+sl+'.png\'}else{this.remove()}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px;box-sizing:border-box"></span>'}
 
 /* Prestataires : logos fournis par OMNIPAY (OMNICHECK) ; sinon pastille d'initiales neutre. */
-var PT_LIST=['MTN','Moov','Celtiis','PI-SPI','CoinGate','PaysafeCard','PCS','Transcash'];
-function partnersInit(){var h='<h3>Nos prestataires de paiement</h3><div class="ptr">'+PT_LIST.map(function(b){var wide=/^(PaysafeCard|PCS|Transcash)$/.test(b);return '<div class="pti">'+(wide?giftLogo(b,44,0).replace('width:44px','width:72px'):giftLogo(b,44,0))+'<span>'+escH(b)+'</span></div>'}).join('')+'</div>';
+var PT_LIST=['MTN','Moov','Celtiis','PI-SPI','PaysafeCard','PCS','Transcash'];
+/* Interface sans crypto (confiance investisseurs) : SHOW_CRYPTO=true pour la réafficher. Les fonctions existent toujours côté serveur. */
+var SHOW_CRYPTO=false;
+function noCrypto(){if(SHOW_CRYPTO)return;
+ document.querySelectorAll('.ctr,.nav button[onclick*="openEx("],button[onclick="openEx()"]').forEach(function(b){if(/openEx\(/.test(b.getAttribute('onclick')||'')&&b.getAttribute('data-nc')!=='1'){b.setAttribute('onclick',"openIO('pd')");b.setAttribute('data-nc','1');b.setAttribute('aria-label','Dépôt et retrait');b.innerHTML=b.innerHTML.replace(/Échange crypto|Échange|Échanger/g,'Dépôt/Retrait')}});
+ document.querySelectorAll('[onclick*="openEx("],[onclick*="openOw("],[onclick*="openMk("],[onclick*="openP2p("],[onclick*="openCrypto("],[onclick*="openMan(\'crypto\')"],#hc,#dmk,[data-k="crypto"],option[value="crypto"],option[value="usdt"],option[value="USDT"]').forEach(function(e){if(e.getAttribute('data-nc')!=='1')e.remove()})}
+document.addEventListener('DOMContentLoaded',function(){noCrypto();try{var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;noCrypto()},150)}).observe(document.body,{childList:true,subtree:true})}catch(e){}});
+function partnersInit(){var h='<h3>Réseaux acceptés</h3><div class="ptr">'+PT_LIST.map(function(b){var wide=/^(PaysafeCard|PCS|Transcash)$/.test(b);return '<div class="pti">'+(wide?giftLogo(b,44,0).replace('width:44px','width:72px'):giftLogo(b,44,0))+'<span>'+escH(b)+'</span></div>'}).join('')+'</div>';
  document.querySelectorAll('[data-pt]').forEach(function(e){e.innerHTML=h})}
 document.addEventListener('DOMContentLoaded',partnersInit);
 
