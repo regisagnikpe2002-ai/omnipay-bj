@@ -306,7 +306,7 @@ router.get("/admin/supervision", adminOnly, async (req, res) => {
     res.json({
       paused, mode: {
         autoPayout: guard.on(process.env.AUTO_PAYOUT), requireLinked: guard.requireLinked(), routes,
-        autoDayMaxXof: num2("AUTO_PAYOUT_DAY_MAX_XOF") ?? 1000000, approvalXof: num2("APPROVAL_XOF") ?? 200000, p2pAutoConfirm: guard.on(process.env.P2P_AUTO_CONFIRM),
+        autoDayMaxXof: num2("AUTO_PAYOUT_DAY_MAX_XOF") ?? 0, approvalXof: num2("APPROVAL_XOF") ?? 0, p2pAutoConfirm: guard.on(process.env.P2P_AUTO_CONFIRM),
       },
       payouts: pay, deposits: dep, inbound: inb, linked, manual, alerts, status: alerts.length ? "ATTENTION" : "OK", at: new Date().toISOString(),
     });

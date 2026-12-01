@@ -50,9 +50,11 @@ function intlPhone(p) {
 }
 const validLocal = (p) => { const d = String(p || "").replace(/\D/g, ""); return d.length >= 8 && d.length <= 15; };
 
-// Plafond d'envoi AUTOMATIQUE sur 24 h (sécurité) : au-delà, la demande reste en attente de validation. Défaut 1 000 000 ; 0 = envoi automatique suspendu.
-const autoDayMax = () => { const v = Number(process.env.AUTO_PAYOUT_DAY_MAX_XOF); return Number.isFinite(v) && v >= 0 ? v : (fedaAuto() ? 1500000 : 1000000); };
-const approvalXof = () => { const v = Number(process.env.APPROVAL_XOF); return Number.isFinite(v) && v > 0 ? v : (fedaAuto() ? 1500001 : 200000); };
+// Plus de plafond d'envoi automatique ni de seuil de validation humaine par défaut (NO_LIMIT). On peut en remettre un avec AUTO_PAYOUT_DAY_MAX_XOF / APPROVAL_XOF (> 0).
+// Interrupteur d'urgence : la pause des envois (lib/omnicashGuard.isPaused) reste active. Le solde, le plafond par retrait (MAX_WITHDRAW_XOF) et les limites KYC restent appliqués.
+const NO_LIMIT = 1e15;
+const autoDayMax = () => { const v = Number(process.env.AUTO_PAYOUT_DAY_MAX_XOF); return Number.isFinite(v) && v > 0 ? v : NO_LIMIT; };
+const approvalXof = () => { const v = Number(process.env.APPROVAL_XOF); return Number.isFinite(v) && v > 0 ? v : NO_LIMIT; };
 
 // Un retrait « pris » par un marchand (circuit des ordres) ne doit JAMAIS être payé ni remboursé en parallèle par l'administrateur (double paiement).
 async function activeOrderFor(q, txId) {

@@ -202,7 +202,7 @@ router.get("/admin/overview", async (req, res) => {
     const sec = String(env.FEEXPAY_WEBHOOK_SECRET || "").trim();
     const config = { keySet: Boolean(env.FEEXPAY_API_KEY), testKey: isTestKey(), shopSet: Boolean(env.FEEXPAY_SHOP_ID), active: ready(), depositsOn: enabled(),
       webhookSecret: !sec ? "absent" : /^fxp_whsec_/.test(sec) ? "ok" : "invalide (doit commencer par fxp_whsec_)", autoRefund: ["on", "true", "1", "yes"].includes(String(env.FEEXPAY_AUTO_REFUND || "off").toLowerCase()),
-      routes: { mtn: env.PAYOUT_ROUTE_MTN || null, moov: env.PAYOUT_ROUTE_MOOV || null, celtiis: env.PAYOUT_ROUTE_CELTIIS || null }, payoutMax: num("FEEXPAY_PAYOUT_MAX_XOF", 50000) };
+      routes: { mtn: env.PAYOUT_ROUTE_MTN || null, moov: env.PAYOUT_ROUTE_MOOV || null, celtiis: env.PAYOUT_ROUTE_CELTIIS || null }, payoutMax: num("FEEXPAY_PAYOUT_MAX_XOF", 0) };
     const [liab] = await q`SELECT coalesce(sum(balance),0)::float AS total, count(*)::int AS wallets FROM wallets`;
     const ops = await q`SELECT op, sum(inn)::float AS inn, sum(inn_n)::int AS inn_n, sum(out)::float AS out, sum(out_n)::int AS out_n FROM (
         SELECT metadata->>'provider' AS op, amount AS inn, 1 AS inn_n, 0 AS out, 0 AS out_n FROM transactions WHERE type = 'deposit' AND provider = 'feexpay' AND status = 'completed' AND created_at > now() - interval '24 hours'

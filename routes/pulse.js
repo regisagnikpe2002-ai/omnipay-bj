@@ -69,7 +69,7 @@ router.get("/", async (req, res) => {
           count(*) FILTER (WHERE status = 'pending' AND metadata->'payout'->>'result' IN ('unavailable','refused') AND coalesce(metadata->>'autoParked','') <> 'true')::int AS retrying,
           coalesce(sum(amount) FILTER (WHERE metadata->'payout'->>'result' = 'sent' AND created_at > now() - interval '24 hours'), 0)::float AS sent24h
         FROM transactions WHERE type = 'withdrawal' AND created_at > now() - interval '3 days'`)[0];
-      return { on: process.env.AUTO_PAYOUT === "on", approvalXof: Number(process.env.APPROVAL_XOF) || 200000, dayCapXof: Number(process.env.AUTO_PAYOUT_DAY_MAX_XOF) || 1000000, retryMax: Number(process.env.AUTO_RETRY_MAX) || 3, ...a };
+      return { on: process.env.AUTO_PAYOUT === "on", approvalXof: Number(process.env.APPROVAL_XOF) || 0, dayCapXof: Number(process.env.AUTO_PAYOUT_DAY_MAX_XOF) || 0, retryMax: Number(process.env.AUTO_RETRY_MAX) || 3, ...a };
     }, null);
     const refusals = await safe(() => q`SELECT created_at AS at, type, coalesce(provider,'') AS provider, amount::float AS amount,
         left(coalesce(metadata->>'failReason', metadata->>'fedapayReason', metadata->'payout'->>'detail', metadata->'payout'->>'result', ''), 160) AS reason

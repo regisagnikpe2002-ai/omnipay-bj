@@ -17,7 +17,7 @@ function policy() {
   return {
     unverified: { perTx: num("LIMIT_UNVERIFIED_TX", 200000), perDay: num("LIMIT_UNVERIFIED_DAY", 500000) },
     verified: { perTx: num("LIMIT_VERIFIED_TX", 500000), perDay: num("LIMIT_VERIFIED_DAY", 2000000) },
-    approvalXof: num("APPROVAL_XOF", 200000),       // au-delà : jamais d'envoi automatique, validation humaine
+    approvalXof: num("APPROVAL_XOF", 0),       // 0 = aucun seuil de validation humaine (défini seulement si APPROVAL_XOF > 0)
     amlThresholdXof: num("AML_THRESHOLD_XOF", 100000),
   };
 }
