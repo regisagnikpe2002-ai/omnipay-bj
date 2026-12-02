@@ -105,6 +105,34 @@ router.get("/contract", requireAuth, async (req, res) => {
   } catch (e) { console.error("API_CONTRACT_GET", e.message); res.status(500).json({ error: "Erreur serveur." }); }
 });
 
+
+// ---- tableau de bord marchand (connexion client, lecture seule) ----
+router.get("/dashboard", requireAuth, async (req, res) => {
+  try {
+    await mw.ensureCols();
+    const q = sql(), uid = req.user.userId;
+    let g = [];
+    try {
+      g = await q`SELECT g.ref::text AS id, g.amount, g.operator AS channel, g.paid_at AS at, g.token, p.reference, p.note
+        FROM guest_payments g LEFT JOIN pay_requests p ON p.token = g.token
+        WHERE g.owner_id = ${uid}::uuid AND g.status = 'paid' AND g.paid_at > now() - interval '90 days' ORDER BY g.paid_at DESC LIMIT 300`;
+    } catch (e) { /* table absente : aucun paiement invité */ }
+    const w = await q`SELECT id::text AS id, amount, paid_at AS at, token, reference, note FROM pay_requests
+      WHERE owner_id = ${uid}::uuid AND status = 'paid' AND paid_by IS NOT NULL AND amount IS NOT NULL AND paid_at > now() - interval '90 days' ORDER BY paid_at DESC LIMIT 300`;
+    const pend = (await q`SELECT count(*)::int AS n, COALESCE(sum(amount),0)::bigint AS s FROM pay_requests WHERE owner_id = ${uid}::uuid AND status = 'open' AND amount IS NOT NULL AND (expires_at IS NULL OR expires_at > now())`)[0];
+    const bal = (await q`SELECT balance FROM wallets WHERE user_id = ${uid}::uuid`)[0];
+    const list = g.map((x) => ({ id: x.id, amount: Number(x.amount), channel: String(x.channel || "").toLowerCase(), at: x.at, reference: x.reference || null, note: x.note || null, status: "paid" }))
+      .concat(w.map((x) => ({ id: x.id, amount: Number(x.amount), channel: "omnipay", at: x.at, reference: x.reference || null, note: x.note || null, status: "paid" })))
+      .sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 300);
+    const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), m0 = new Date(now.getFullYear(), now.getMonth(), 1);
+    const sum = (f) => list.filter(f).reduce((t, x) => t + x.amount, 0), cnt = (f) => list.filter(f).length;
+    const days = [];
+    for (let i = 6; i >= 0; i--) { const a = new Date(d0.getTime() - i * 864e5), b = new Date(a.getTime() + 864e5); days.push({ date: a.toISOString().slice(0, 10), amount: sum((x) => new Date(x.at) >= a && new Date(x.at) < b) }); }
+    res.json({ balance: bal ? Number(bal.balance) : 0, today: { amount: sum((x) => new Date(x.at) >= d0), count: cnt((x) => new Date(x.at) >= d0) },
+      month: { amount: sum((x) => new Date(x.at) >= m0), count: cnt((x) => new Date(x.at) >= m0) }, pending: { count: pend.n, amount: Number(pend.s) }, days, payments: list.slice(0, 100) });
+  } catch (e) { console.error("API_DASH", e.message); res.status(500).json({ error: "Erreur serveur." }); }
+});
+
 // ---- authentification par clé API ----
 const hits = new Map();
 function limited(id) {
