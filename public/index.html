@@ -310,6 +310,22 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
 .cvx .n{font-size:18px;letter-spacing:3px;font-weight:700}
 .cvx .b{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px;font-size:12px;opacity:.95}
 .cvx .nw{font-weight:900;font-style:italic;letter-spacing:.5px;font-size:15px}
+
+#h2{display:block}
+.h2bal{background:linear-gradient(135deg,#0b1f4d 0%,#143a8a 60%,#0f6b63 100%);color:#fff;border-radius:22px;padding:20px;margin:0 0 14px;box-shadow:0 12px 30px rgba(10,30,70,.28)}
+.h2l{display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:.9}
+.h2l button{background:rgba(255,255,255,.14);border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:16px;margin:0;cursor:pointer}
+.h2v{font-size:36px;font-weight:800;margin:8px 0 2px;letter-spacing:-.5px}
+.h2bal small{opacity:.8}
+.h2act{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+.h2act button,.h2g button{margin:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--txt);cursor:pointer}
+.h2act i{font-style:normal;width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff}
+.h2g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 16px}
+.h2g i{font-style:normal;font-size:22px}
+.h2st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin:0 0 14px;cursor:pointer}
+.h2st small{display:block;opacity:.7;font-size:11px}.h2st b{font-size:15px}
+.h2h{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 8px}.h2h a{color:var(--mint);font-weight:700;font-size:13px;text-decoration:none}
+.h2tx{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 12px;margin:0 0 16px}
 </style>
 <button id="olfab" class="hide" aria-label="OLATOUNDE, assistante OMNIPAY. Touchez pour discuter, glissez pour déplacer."><img src="/olatounde-avatar.svg" alt="OLATOUNDE" onerror="this.style.display='none'"><i class="olon"></i></button><div id="olhint" class="hide">Glissez-moi où vous voulez sur l'écran. Touchez-moi pour discuter.</div>
 <script>
@@ -421,7 +437,31 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
     <div id="p2p_c" class="card hide" style="margin:0 0 14px"></div>
     <div class="card hide" id="gate_b" style="margin:0 0 16px;border:1px solid var(--mint)"><b>🔓 Activez votre compte OMNIPAY</b><p class="sub" style="margin:6px 0 10px" id="gate_t"></p><button onclick="openDep()" style="margin:0">Faire mon premier dépôt</button></div>
 
-    <div class="tk" id="tk"><div id="tk_i"></div></div>
+    <div id="h2">
+      <div class="h2bal"><div class="h2l"><span>Solde disponible</span><button id="h2eye" onclick="h2Eye()" aria-label="Masquer ou afficher le solde">◉</button></div><div class="h2v" id="h2_bal">0 FCFA</div><small>Compte principal · FCFA</small></div>
+      <div class="h2act">
+        <button onclick="openIO('pd')"><i style="background:#17c98f">⬇</i>Déposer</button>
+        <button onclick="openIO('out')"><i style="background:#f59e0b">⬆</i>Retirer</button>
+        <button onclick="show('xfer')"><i style="background:#3b82f6">↗</i>Payer</button>
+        <button onclick="openTerm()"><i style="background:#0f766e">▦</i>Encaisser</button>
+      </div>
+      <div class="h2st hide" id="h2_st" onclick="openBz()"><div><small>Encaissé aujourd'hui</small><b id="h2_td">0 F</b></div><div><small>Ce mois</small><b id="h2_mo">0 F</b></div><div><small>En attente</small><b id="h2_pe">0</b></div></div>
+      <div class="cvx" onclick="openCard()"><div class="t"><span>OMNIPAY</span><span style="font-size:11px;opacity:.85">CARTE VIRTUELLE · BIENTÔT</span></div><div class="chip"></div><div class="n">•••• •••• •••• ••••</div><div class="b"><span>Visa ou Mastercard<br><small style="opacity:.8">Payez en ligne depuis votre solde</small></span><span class="nw">Choisir ›</span></div></div>
+      <div class="h2h"><b>Services</b></div>
+      <div class="h2g">
+        <button onclick="openBz()"><i>🏪</i>Business</button>
+        <button onclick="openQr()"><i>▦</i>Lien / QR</button>
+        <button onclick="openVn()"><i>📱</i>OMNINUM</button>
+        <button onclick="openApi()"><i>⌘</i>API</button>
+        <button onclick="openFcf()"><i>📶</i>Recharges</button>
+        <button onclick="openRc()"><i>📄</i>Reçus</button>
+        <button onclick="openHist()"><i>🕘</i>Historique</button>
+        <button onclick="openOlat()"><i>💬</i>Aide</button>
+      </div>
+      <div class="h2h"><b>Dernières opérations</b><a href="#" onclick="openHist();return false">Tout voir</a></div>
+      <div class="h2tx" id="h2_tx"><p class="sub">Aucune opération pour le moment.</p></div>
+    </div>
+    <div id="legacy" class="hide"><div class="tk" id="tk"><div id="tk_i"></div></div>
     <div class="bal"><div class="bl">Solde total<small id="bal_s"> · compte principal FCFA</small></div><div class="v" id="bal">0 FCFA</div><div class="bh"><button id="av" onclick="openPrefs()" aria-label="Mon avatar et mes options" style="width:38px;height:38px;min-width:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:700;padding:0;margin:0;cursor:pointer;display:flex;align-items:center;justify-content:center"></button><small id="who"></small></div><div class="bp"><button onclick="openIO('in')">⬇ Déposer</button><button onclick="show('xfer')">➚ Envoyer</button><button onclick="openIO('out')">⬆ Retirer</button><button onclick="openEx()">⇄ Échange</button></div></div>
     <div id="pf" class="card hide" style="margin-bottom:16px"></div>
     <div class="card" id="apc"><div class="aph"><b>Aperçu</b><small>7 derniers jours</small></div><div id="ap_c"></div><div class="apl"><span><i style="background:#2563eb"></i>Dépôts <b id="ap_in">0 FCFA</b></span><span><i style="background:#ef4444"></i>Dépenses <b id="ap_out">0 FCFA</b></span></div></div>
@@ -490,6 +530,7 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
       <button class="sec" onclick="openCash()">💵 Mes retraits en espèces</button>
       <div id="net_list"><div class="tx"><div>Chargement…</div></div></div></div>
     </details>
+    </div>
     <button class="sec" onclick="logout()">Se déconnecter</button>
     <p class="dfoot">Version 2026.11 · Novembre 2026</p>
     <div class="pt" data-pt style="margin-top:22px"></div>
@@ -3502,6 +3543,10 @@ async function refresh(){
   try{const t=await api('/wallet/transactions');S.txs=t.transactions||[]}catch(e){S.txs=[]}
   render()
 }
+var H2EYE=false;function h2Eye(){H2EYE=!H2EYE;h2Sync()}
+function h2Sync(){var b=$('bal'),v=$('h2_bal');if(!b||!v)return;v.textContent=H2EYE?'•••••• FCFA':b.textContent;var r=$('rtx'),t=$('h2_tx');if(r&&t&&r.textContent.trim())t.innerHTML=r.innerHTML}
+var H2T=0;async function h2Load(){if(Date.now()-H2T<30000)return;H2T=Date.now();try{var D=await api('/api/v1/dashboard');if(D.month.count>0||D.pending.count>0){$('h2_st').classList.remove('hide');$('h2_td').textContent=fmt(D.today.amount);$('h2_mo').textContent=fmt(D.month.amount);$('h2_pe').textContent=D.pending.count}}catch(e){}}
+(function(){function go(){var b=$('bal'),r=$('rtx');if(!b)return setTimeout(go,500);var f=function(){h2Sync();h2Load()};new MutationObserver(f).observe(b,{childList:true,characterData:true,subtree:true});if(r)new MutationObserver(h2Sync).observe(r,{childList:true,subtree:true});f()}go()})();
 async function enter(){
   try{await refresh()}catch(e){return msg('l_msg',e.message)}
   const u=S.user||{};$('who').textContent=[u.firstName,u.lastName].filter(Boolean).join(' ')||u.name||u.fullName||u.username||u.email||u.phone||'Mon compte OMNIPAY';pfApply();
