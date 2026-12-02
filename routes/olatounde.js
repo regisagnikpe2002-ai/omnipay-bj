@@ -44,6 +44,10 @@ const INTENTS = [
   ["solde", /solde|combien (j.?ai|il me reste)|mon argent|balance/],
   ["frais", /frais|commission|tarif|cout|combien ca coute/],
   ["identifiant", /identifiant|alias|mon id|numero om|\bom\d|recevoir de l.?argent|qr/],
+  ["encaisse", /encaiss|combien.*(recu|gagne|vendu)|chiffre d.?affaires|mes ventes|recette/],
+  ["paiement", /paiement|commande|reference|cmd|facture|lien de paiement/],
+  ["api", /\bapi\b|cle api|brancher|integrer|integration|webhook|mon site|boutique en ligne|contrat/],
+  ["terminal", /terminal|caisse|code terminal|encaisser un client/],
   ["carte", /carte|visa|mastercard|virtuelle/],
   ["agent", /agent|omnicash|point de vente|revendeur/],
   ["securite", /securite|arnaque|fraude|pirat|mot de passe|piratage|vol|suspect/],
@@ -68,8 +72,33 @@ const TYPE = { deposit: "Dépôt", withdrawal: "Retrait", transfer_in: "Récepti
 const STATE = { completed: "terminé", pending: "en attente", failed: "échoué", refused: "refusé", refunded: "remboursé" };
 const line = (t) => `${TYPE[t.type] || t.type} de ${f(t.amount)} F : ${STATE[t.status] || t.status} (${new Date(t.created_at).toLocaleDateString("fr-FR")})`;
 
-async function answer(intent, snap) {
+async function bizStats(uid) {
+  const q = sql(); let gt = [0, 0, 0, 0];
+  try {
+    const r = (await q`SELECT COALESCE(sum(amount) FILTER (WHERE paid_at >= date_trunc('day', now())),0)::bigint AS ds, count(*) FILTER (WHERE paid_at >= date_trunc('day', now()))::int AS dn,
+      COALESCE(sum(amount) FILTER (WHERE paid_at >= date_trunc('month', now())),0)::bigint AS ms, count(*) FILTER (WHERE paid_at >= date_trunc('month', now()))::int AS mn
+      FROM guest_payments WHERE owner_id = ${uid}::uuid AND status = 'paid'`)[0];
+    gt = [Number(r.ds), r.dn, Number(r.ms), r.mn];
+  } catch (_) { /* table absente */ }
+  const w = (await q`SELECT COALESCE(sum(amount) FILTER (WHERE paid_at >= date_trunc('day', now())),0)::bigint AS ds, count(*) FILTER (WHERE paid_at >= date_trunc('day', now()))::int AS dn,
+    COALESCE(sum(amount) FILTER (WHERE paid_at >= date_trunc('month', now())),0)::bigint AS ms, count(*) FILTER (WHERE paid_at >= date_trunc('month', now()))::int AS mn
+    FROM pay_requests WHERE owner_id = ${uid}::uuid AND status = 'paid' AND paid_by IS NOT NULL AND amount IS NOT NULL`)[0];
+  return { dayAmount: gt[0] + Number(w.ds), dayCount: gt[1] + w.dn, monthAmount: gt[2] + Number(w.ms), monthCount: gt[3] + w.mn };
+}
+
+async function answer(intent, snap, message, uid) {
   switch (intent) {
+    case "encaisse": { const b = await bizStats(uid); return `Aujourd'hui vous avez encaissé ${f(b.dayAmount)} F (${b.dayCount} paiement(s)) et ${f(b.monthAmount)} F ce mois-ci (${b.monthCount} paiement(s)). Le détail, avec la courbe des 7 jours, est dans Business > Tableau.`; }
+    case "paiement": {
+      const m = String(message || "").match(/\b([A-Za-z0-9][A-Za-z0-9_-]{2,59})\b/g) || [];
+      for (const ref of m) {
+        const r = (await sql()`SELECT reference, amount, status, paid_at, expires_at FROM pay_requests WHERE owner_id = ${uid}::uuid AND lower(reference) = lower(${ref}) LIMIT 1`)[0];
+        if (r) { const st = r.status === "paid" ? "payé" + (r.paid_at ? " le " + new Date(r.paid_at).toLocaleDateString("fr-FR") : "") : r.status === "open" ? "en attente de paiement" : r.status; return `Le paiement ${r.reference} (${r.amount == null ? "montant libre" : f(r.amount) + " F"}) est ${st}.`; }
+      }
+      return "Donnez-moi la référence de la commande (par exemple CMD-1042) et je vous dis où en est le paiement. Tous vos paiements sont aussi dans Business > Paiements, avec filtres et export CSV.";
+    }
+    case "api": return "Pour brancher votre site : 1) faites votre premier dépôt, 2) ouvrez Business > API et signez le contrat, 3) OMNIPAY le valide, 4) créez votre clé. Votre site crée ensuite des liens de paiement et reçoit un signal sécurisé (webhook) quand le client a payé. Le guide est dans la documentation API.";
+    case "terminal": return "Votre code terminal est un lien permanent : le client le scanne ou l'ouvre, saisit son montant et paie avec son Mobile Money. Ouvrez Encaisser > Code terminal pour l'afficher ou le partager.";
     case "salut": return "Bonjour, je suis OLATOUNDE, l'assistante d'OMNIPAY. Je peux vous expliquer un dépôt, un retrait, vos frais ou l'état de vos opérations. Je ne déplace jamais d'argent moi-même.";
     case "solde": return snap.balance == null ? "Je ne trouve pas votre portefeuille. Je transmets votre demande à l'équipe." : `Votre solde est de ${f(snap.balance)} F CFA.`;
     case "statut": {
@@ -79,11 +108,11 @@ async function answer(intent, snap) {
       const head = parts.length ? "En attente : " + parts.join(", ") + ". " : "Aucune demande en attente de mon côté. ";
       return head + (snap.recent.length ? "Vos dernières opérations : " + snap.recent.slice(0, 3).map(line).join(" ; ") + "." : "Vous n'avez pas encore d'opération.") + " Si une opération dépasse 30 minutes, dites « parler à un conseiller ».";
     }
-    case "depot": return "Pour déposer : ouvrez Dépôt, choisissez MTN MoMo ou le virement PI-SPI, puis suivez les consignes. Un dépôt MoMo est crédité dès la confirmation de MTN ; un dépôt PI-SPI ou manuel est crédité après vérification par l'équipe. Indiquez toujours votre identifiant OM comme référence.";
+    case "depot": return "Pour déposer : ouvrez Déposer, choisissez MTN, Moov ou Celtiis, saisissez le numéro qui paie, puis validez sur votre téléphone. Le dépôt est crédité dès la confirmation. Votre premier dépôt active votre compte.";
     case "retrait": return "Pour retirer : ouvrez Retrait, choisissez l'opérateur et saisissez le numéro. Le montant est réservé tout de suite sur votre solde. Selon le montant, le paiement est automatique ou validé par l'équipe. En cas d'échec, vous êtes remboursé.";
     case "frais": return "Les frais s'affichent avant chaque confirmation, avec le montant exact que vous recevez. Rien n'est prélevé sans votre accord.";
     case "identifiant": return "Votre identifiant OM et votre alias sont dans la rubrique « Ma carte ». Donnez-les à la personne qui veut vous envoyer de l'argent : il arrive directement sur votre portefeuille OMNIPAY.";
-    case "carte": return "Votre carte OMNIPAY est pour l'instant une carte d'identité de paiement entre clients. La carte bancaire virtuelle (Visa/Mastercard) demande un partenaire émetteur : demandez-la dans « Ma carte » et vous serez prévenu à son ouverture.";
+    case "carte": return "La carte virtuelle Visa ou Mastercard est bientôt disponible. Ouvrez « Carte virtuelle » pour choisir votre réseau : vous serez prévenu dès l'ouverture.";
     case "agent": return "Les agents OMNICASH rechargent et retirent l'argent des clients en espèces. Si vous voulez en devenir un, dites « parler à un conseiller ».";
     case "otp": return "Si le code n'arrive pas : vérifiez l'adresse saisie, regardez les courriers indésirables (spam), attendez 2 minutes puis redemandez UN seul code (plusieurs demandes rapprochées bloquent l'envoi). Toujours rien ? Dites « parler à un conseiller ».";
     case "securite": return "Règles d'or : personne chez OMNIPAY ne vous demandera jamais votre mot de passe, votre code reçu par SMS/e-mail ou vos clés crypto. Ne partagez rien de tout cela. Si vous pensez être victime d'une fraude, dites « parler à un conseiller » : l'équipe bloque et vérifie.";
@@ -101,7 +130,7 @@ router.post("/ask", requireAuth, async (req, res) => {
     await ensure();
     const intent = detect(message);
     let reply = null, escalate = intent === "humain" || /fraude|arnaque|pirat|vol\b/.test(norm(message));
-    if (intent && intent !== "humain") reply = await answer(intent, await snapshot(uid));
+    if (intent && intent !== "humain") reply = await answer(intent, await snapshot(uid), message, uid);
     if (!reply) escalate = true;
     let ticket = null;
     if (escalate) {

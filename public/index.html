@@ -3867,7 +3867,7 @@ const NET_ST={supervised:['Actif · supervisé','var(--mint)'],configuration_req
 var NET={k:'mtn',tk:null,gift:null,bn:0,timer:null};
 var NET_OPS={mtn:'MTN',moov:'Moov',celtiis:'Celtiis'};
 var NET_CH=[['mtn','MTN','MTN'],['moov','Moov','Moov'],['celtiis','Celtiis','Celtiis'],['pispi','PI-SPI','PI-SPI']];
-var NET_BN=[{t:'⚡ Comment marche OMNIPAY',x:'Rechargez, payez ou échangez, puis retirez sur votre Mobile Money.',k:'how'}];
+var NET_BN=[{t:'⚡ Comment marche OMNIPAY',x:'Déposez, payez ou encaissez, puis retirez sur votre Mobile Money.',k:'how'}];
 function netLogo(c){return c[2]?giftLogo(c[2],40,0):'<span style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:var(--card2);font-size:20px">'+c[3]+'</span>'}
 function netChips(){var h=NET_CH.map(function(c){var on=c[0]===NET.k;return '<button onclick="netPick(\''+c[0]+'\')" style="flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;margin:0;border-radius:14px;border:2px solid '+(on?'var(--mint)':'var(--line)')+';background:var(--card);cursor:pointer">'+netLogo(c)+'<small style="font-weight:700">'+escH(c[1])+'</small></button>'}).join('');$('net_ch').innerHTML=h}
 var NET_BG={gift:'linear-gradient(135deg,#1f7a4d,#2f9e6a)',coingate:'linear-gradient(135deg,#143a8a,#2563eb)',crypto:'linear-gradient(135deg,#b45309,#f59e0b)',how:'linear-gradient(135deg,#0f2a5c,#0f6b63)'};
@@ -3875,7 +3875,7 @@ function netBanner(){var el=$('net_bn');if(!el)return;var b=NET_BN[NET.bn%NET_BN
  el.innerHTML='<div onclick="netBnGo(\''+b.k+'\')" style="cursor:pointer;border-radius:16px;padding:14px;background:'+(NET_BG[b.k]||NET_BG.gift)+';color:#fff;display:flex;gap:12px;align-items:center;min-height:104px;box-shadow:0 8px 22px rgba(10,30,60,.22);border:1px solid rgba(255,255,255,.18)"><div style="flex:1;min-width:0"><b style="font-size:15px">'+b.t+'</b><div style="font-size:13px;margin-top:4px;opacity:.95">'+escH(b.x)+'</div><div style="margin-top:8px;font-size:11px;opacity:.85">'+NET_BN.map(function(_,i){return i===NET.bn%NET_BN.length?'●':'○'}).join(' ')+'</div></div><img src="/api/omnigift/logo/banner-'+b.k+'" alt="" onerror="this.remove()" style="width:38%;max-width:150px;height:84px;object-fit:cover;border-radius:12px;flex:none"></div>';
  clearInterval(NET.timer);NET.timer=setInterval(function(){if(!$('net_bn')){clearInterval(NET.timer);return}NET.bn++;netBanner()},6000)}
 function netBnGo(k){if(k==='coingate'){netPick('gift');var g=$('net_p');if(g)g.scrollIntoView({behavior:'smooth',block:'start'});return}if(k==='how'){var e=$('net_how');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})}else netPick(k)}
-function netHow(){$('net_how').innerHTML='<div class="grp" style="margin-top:14px">Comment marche OMNIPAY</div><div class="tx" style="display:block"><small style="display:block;line-height:1.7"><b>1. Rechargez</b> : Mobile Money, PI-SPI, virement bancaire ou crypto.<br><b>2. Utilisez</b> votre solde : envoyez, payez, échangez, vendez vos cartes cadeaux.<br><b>3. Retirez</b> vers MTN, Moov ou Celtiis, ou en espèces.<br><b>4. Suivez</b> tout dans votre historique, avec un reçu pour chaque opération.</small></div>'}
+function netHow(){$('net_how').innerHTML='<div class="grp" style="margin-top:14px">Comment marche OMNIPAY</div><div class="tx" style="display:block"><small style="display:block;line-height:1.7"><b>1. Déposez</b> avec MTN, Moov ou Celtiis (votre premier dépôt active le compte).<br><b>2. Utilisez</b> votre solde : envoyez, payez, encaissez vos clients.<br><b>3. Retirez</b> vers MTN, Moov ou Celtiis.<br><b>4. Suivez</b> tout dans votre historique, avec un reçu pour chaque opération.</small></div>'}
 function netGo(dir,k){openIO(dir==='in'?'pd':'out');var s=$('io_ch');if(s&&[].some.call(s.options,function(o){return o.value===k}))s.value=k}
 async function netPick(k){NET.k=k;netChips();var p=$('net_p');if(!p)return;var n=NET_OPS[k];
  if(n){p.innerHTML='<div class="tx" style="display:block"><div style="display:flex;align-items:center;margin-bottom:6px">'+giftLogo(n,48)+'<b style="font-size:16px">Mobile Money '+n+'</b></div><small style="display:block;margin:4px 0 8px">Déposez depuis votre compte '+n+' : vous validez sur votre téléphone, le crédit est automatique. Les retraits sont traités sous 24 h.</small><div class="row"><button class="pri" style="margin:0" onclick="netGo(\'in\',\''+k+'\')">⬇ Déposer</button><button class="sec" style="margin:0" onclick="netGo(\'out\',\''+k+'\')">⬆ Retirer</button></div></div><div class="grp" style="margin-top:12px">Simulation de retrait</div><div class="tx" style="display:block"><label>Montant à recevoir sur '+n+' (FCFA)</label><input id="ns_a" type="number" inputmode="numeric" value="10000" oninput="netSim()"><p class="sub" id="ns_r" style="margin-top:8px"></p></div>';netSim();return}
@@ -4184,7 +4184,7 @@ function giftLogo(b,sz,mr){sz=sz||44;mr=mr==null?12:mr;var sl=giftSlug(b),ini=es
   return '<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:'+sz+'px;height:'+sz+'px;border-radius:12px;background:'+col+';color:#fff;font-weight:700;font-size:'+Math.round(sz/3)+'px;flex:none;overflow:hidden;margin-right:'+mr+'px;box-shadow:0 1px 3px rgba(0,0,0,.25)">'+ini+'<img src="/api/omnigift/logo/'+sl+'" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'/logos/'+sl+'.png\'}else{this.remove()}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px;box-sizing:border-box"></span>'}
 
 /* Prestataires : logos fournis par OMNIPAY (OMNICHECK) ; sinon pastille d'initiales neutre. */
-var PT_LIST=['MTN','Moov','Celtiis','PI-SPI','PaysafeCard','PCS','Transcash'];
+var PT_LIST=['MTN','Moov','Celtiis'];
 /* Interface sans crypto (confiance investisseurs) : SHOW_CRYPTO=true pour la réafficher. Les fonctions existent toujours côté serveur. */
 var SHOW_CRYPTO=false,TREASURY=true;if(TREASURY)document.documentElement.classList.add('tre'),document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('tre')});
 function noCrypto(){if(SHOW_CRYPTO)return;
@@ -4200,7 +4200,7 @@ document.addEventListener('DOMContentLoaded',partnersInit);
 var INB=null,INX=null;
 function intlTab(t){$('in_td').style.opacity=t==='d'?1:.55;$('in_tr').style.opacity=t==='r'?1:.55;$('in_dep').classList.toggle('hide',t!=='d');$('in_wd').classList.toggle('hide',t!=='r');$('in_msg').className='msg';if(t==='r')intlOut(INT_OUT||'b')}
 var INT_OUT='b';
-async function openIntl(){show('intl');intlTab('d');try{INB=await api('/api/manual/bank')}catch(e){INB=null}try{INX=await api('/api/exchange/info')}catch(e){INX=null}}
+async function openIntl(){if(!SHOW_CRYPTO){show('dash');return}show('intl');intlTab('d');try{INB=await api('/api/manual/bank')}catch(e){INB=null}try{INX=await api('/api/exchange/info')}catch(e){INX=null}}
 function intlOut(k){INT_OUT=k;$('in_wb').style.opacity=k==='b'?1:.55;$('in_wc').style.opacity=k==='c'?1:.55;$('in_fb').classList.toggle('hide',k!=='b');$('in_fc').classList.toggle('hide',k!=='c');$('in_msg').className='msg';
  if(k==='c'){var as=((INX&&INX.assets)||[]).filter(function(a){return a.buy});$('in_ca').innerHTML=as.map(function(a){return '<option value="'+escH(a.asset)+'">'+escH(a.asset)+'</option>'}).join('');intlCSim()}else intlSim()}
 function intlSim(){var o=INB&&INB.out,a=Number($('in_ba').value),e=$('in_bs');if(!o){e.textContent='';return}
@@ -4439,7 +4439,7 @@ function cxCalc(){var f=$('cx_f').value,t=$('cx_t').value,q=Number($('cx_a').val
  var v=q*CXU[f]/CXU[t];$('cx_r').value=v>=100?Math.round(v).toLocaleString('fr-FR'):v.toLocaleString('fr-FR',{maximumSignificantDigits:6});
  $('cx_n').textContent='1 '+f+' ≈ '+(CXU[f]/CXU[t]).toLocaleString('fr-FR',{maximumSignificantDigits:6})+' '+t}
 function cxSwap(){var f=$('cx_f'),t=$('cx_t'),x=f.value;f.value=t.value;t.value=x;cxCalc()}
-async function openConv(){show('cry');try{if(!MKD)await mkLoad()}catch(e){}cxUnits();cxFill();cxCalc();if(!MKD)$('cx_n').textContent='Cours indisponibles pour le moment. Réessayez dans un instant.'}
+async function openConv(){if(!SHOW_CRYPTO){show('dash');return}show('cry');try{if(!MKD)await mkLoad()}catch(e){}cxUnits();cxFill();cxCalc();if(!MKD)$('cx_n').textContent='Cours indisponibles pour le moment. Réessayez dans un instant.'}
 
 /* ===== OMNITRADE ===== */
 var OT={tab:'c',prods:[],prod:'',city:'',me:null};
@@ -4682,7 +4682,7 @@ async function bpReturn(){var t='';try{t=sessionStorage.getItem('om_bp')||''}cat
    (ok?'<button class="pri" id="bp_b" onclick="bpPay(\''+t+'\')">Payer avec OMNIPAY</button>':'<div class="msg er" style="display:block">'+(d.status==='paid'?'Ce paiement est déjà réglé.':'Ce lien n’est plus valable.')+'</div>')}catch(e){$('bp_c').innerHTML='';msg('bp_m',e.message,false)}}
 async function bpPay(t){$('bp_b').disabled=true;try{var r=await api('/api/business/checkout/'+t+'/pay',{body:{}});try{sessionStorage.removeItem('om_bp')}catch(e){}if(S.wallet&&r.newBalance!=null){S.wallet.balance=r.newBalance;$('bal').textContent=fmt(r.newBalance)}
   $('bp_c').innerHTML='<div class="mkbox" style="text-align:center;margin:12px 0"><div style="font-size:40px">✅</div><b>'+escH(r.message)+'</b></div>'+(r.returnUrl&&/^https:\/\//i.test(r.returnUrl)?'<a class="pri" style="display:block;text-align:center;text-decoration:none;padding:13px;border-radius:14px" href="'+escH(r.returnUrl)+'" rel="noopener">Retourner chez le marchand</a>':'');$('bp_m').className='msg'}catch(e){$('bp_b').disabled=false;msg('bp_m',e.message,false)}}
-async function openOt(){show('ot');await otProds();otTab(OT.tab||'c')}
+async function openOt(){if(!SHOW_CRYPTO){show('dash');return}show('ot');await otProds();otTab(OT.tab||'c')}
 function otTab(t){OT.tab=t;document.querySelectorAll('#ot .ottab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===t)});
  ['c','o','m','n'].forEach(function(x){$('ot_'+x).classList.toggle('hide',x!==t)});$('ot_msg').className='msg';({c:otBoard,o:otOffers,m:otMe,n:otNear})[t]()}
 async function otBoard(){const b=$('ot_c');b.innerHTML='<p class="sub">Chargement des cours…</p>';
