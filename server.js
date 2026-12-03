@@ -188,6 +188,7 @@ mount("/api/linked", "./routes/linkedAccounts", "Comptes reliés (retraits vers 
 mount("/api/cashdesk", "./routes/cashdesk", "Bureau Cash OMNIXPAY (retraits espèces sous séquestre)");
 mount("/api/automove", "./routes/autoMove", "Automatisation des mouvements (paie, relance, fonds)");
 mount("/api/guestpay", "./routes/guestPay", "Paiement invité par Mobile Money (sans compte)");
+mount("/api/cashiers", "./routes/cashiers", "Caissiers (encaisser pour un commerce, sans voir le solde)");
 mount("/api/pay", "./routes/payRequests", "Demandes de paiement par QR/lien (usage unique, expiration)");
 mount("/api/web3", "./routes/web3", "Web3");
 mount("/api", "./routes/binance", "Binance");

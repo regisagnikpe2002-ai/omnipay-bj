@@ -456,7 +456,7 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
         <button onclick="openFcf()"><i>📶</i>Recharges</button>
         <button onclick="openRc()"><i>📄</i>Reçus</button>
         <button onclick="openHist()"><i>🕘</i>Historique</button>
-        <button onclick="openOlat()"><i>💬</i>Aide</button>
+        <button onclick="openCs()"><i>🧮</i>Caisse</button>
       </div>
       <div class="h2h"><b>Dernières opérations</b><a href="#" onclick="openHist();return false">Tout voir</a></div>
       <div class="h2tx" id="h2_tx"><p class="sub">Aucune opération pour le moment.</p></div>
@@ -958,6 +958,26 @@ curl -X POST https://www.omnipay-bj.com/api/v1/payment-requests \
     <div id="tc_msg" class="msg"></div><div id="tc_list"></div>
     <h2 style="margin-top:14px">Dernières ventes</h2><div id="tm_list"></div>
     <button class="sec" onclick="show('dash')">← Retour</button>
+  </section>
+  <section id="cs" class="card hide">
+    <h1>Caisse</h1>
+    <div id="cs_c" class="hide">
+      <p class="sub" id="cs_n">Encaissez pour votre commerce. Le client paie avec son Mobile Money.</p>
+      <input id="cs_am" placeholder="Montant (FCFA)" inputmode="numeric" autocomplete="off">
+      <input id="cs_rf" placeholder="Référence (facultatif) : ex. CMD-1043" maxlength="60" autocomplete="off">
+      <button class="pri" onclick="csCharge()">Créer le lien de paiement</button>
+      <div id="cs_r" class="tx hide" style="display:block"></div>
+      <div class="grp" style="margin-top:14px">Mes derniers encaissements</div><div id="cs_l"></div>
+    </div>
+    <div id="cs_o">
+      <p class="sub">Autorisez vos employés à encaisser pour vous. Ils créent des liens de paiement, sans voir votre solde ni vos retraits.</p>
+      <input id="cs_em" type="email" placeholder="E-mail du compte OMNIPAY de l'employé" autocomplete="off">
+      <input id="cs_lb" placeholder="Nom du point de vente (facultatif)" maxlength="60" autocomplete="off">
+      <button class="pri" onclick="csAdd()">Ajouter ce caissier</button>
+      <div id="cs_ls"></div>
+    </div>
+    <div id="cs_m" class="msg"></div>
+    <button class="sec" onclick="show('dash')">Retour</button>
   </section>
   <section id="co" class="card hide">
     <h1>Mon entreprise</h1><p class="sub">Enregistrez votre entreprise pour accéder aux services professionnels (terminal, encaissements, paiements en lot). Notre équipe vérifie le dossier sous 48 h. Vos numéros RCCM et IFU ne sont jamais visibles du public.</p>
@@ -3543,6 +3563,17 @@ async function refresh(){
   try{const t=await api('/wallet/transactions');S.txs=t.transactions||[]}catch(e){S.txs=[]}
   render()
 }
+var CS_O=null;
+async function openCs(){show('cs');$('cs_m').className='msg';try{var me=await api('/api/cashiers/me');CS_O=me.owners&&me.owners[0]||null}catch(e){CS_O=null}
+ $('cs_c').classList.toggle('hide',!CS_O);if(CS_O){$('cs_n').textContent='Caisse : '+CS_O.name+'. Le client paie avec son Mobile Money.';csRecent()}
+ try{var L=await api('/api/cashiers');$('cs_ls').innerHTML=L.cashiers.length?'<div class="grp" style="margin-top:10px">Mes caissiers</div>'+L.cashiers.map(function(c){return '<div class="tx"><div><b>'+escH(c.label||c.first_name||'Caissier')+'</b><small>'+escH(c.email)+'</small></div><button class="sec" style="margin:0;width:auto" onclick="csDel(\''+c.id+'\')">Retirer</button></div>'}).join('')+'<small class="sub">Plafond par caissier : '+fmt(L.dayMax)+' par jour.</small>':''}catch(e){}}
+async function csAdd(){try{await api('/api/cashiers',{body:{email:$('cs_em').value,label:$('cs_lb').value}});$('cs_em').value='';msg('cs_m','Caissier ajouté.',true);openCs()}catch(e){msg('cs_m',e.message)}}
+async function csDel(id){if(!confirm('Retirer ce caissier ?'))return;try{await api('/api/cashiers/'+id,{method:'DELETE'});openCs()}catch(e){msg('cs_m',e.message)}}
+async function csCharge(){if(!CS_O)return;try{var r=await api('/api/cashiers/charge',{body:{ownerId:CS_O.ownerId,amount:$('cs_am').value,reference:$('cs_rf').value}});
+ var t=$('cs_r');t.classList.remove('hide');t.innerHTML='<div style="width:100%"><b>'+fmt(r.amount)+'</b><small style="display:block;word-break:break-all;margin:6px 0">'+escH(r.link)+'</small><div class="row"><button class="sec" style="margin:0" onclick="csShare(\''+escH(r.link)+'\')">Envoyer</button><button class="sec" style="margin:0" onclick="navigator.clipboard&&navigator.clipboard.writeText(\''+escH(r.link)+'\')">Copier</button></div></div>';
+ $('cs_am').value='';$('cs_rf').value='';csRecent()}catch(e){msg('cs_m',e.message)}}
+function csShare(l){var t='Payez par Mobile Money (MTN, Moov, Celtiis) : '+l;if(navigator.share)navigator.share({text:t}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}
+async function csRecent(){try{var d=await api('/api/cashiers/recent?ownerId='+CS_O.ownerId);$('cs_l').innerHTML=d.items.length?d.items.map(function(x){return '<div class="tx"><div><b>'+fmt(x.amount)+'</b><small>'+escH(x.reference||'')+' · '+new Date(x.created_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'</small></div><b style="color:'+(x.status==='paid'?'var(--mint)':'#ffcc4d')+'">'+(x.status==='paid'?'Payé':'En attente')+'</b></div>'}).join(''):'<p class="sub">Aucun encaissement pour le moment.</p>'}catch(e){}}
 var H2EYE=false;function h2Eye(){H2EYE=!H2EYE;h2Sync()}
 function h2Sync(){var b=$('bal'),v=$('h2_bal');if(!b||!v)return;v.textContent=H2EYE?'•••••• FCFA':b.textContent;var r=$('rtx'),t=$('h2_tx');if(r&&t&&r.textContent.trim())t.innerHTML=r.innerHTML}
 var H2T=0;async function h2Load(){if(Date.now()-H2T<30000)return;H2T=Date.now();try{var D=await api('/api/v1/dashboard');if(D.month.count>0||D.pending.count>0){$('h2_st').classList.remove('hide');$('h2_td').textContent=fmt(D.today.amount);$('h2_mo').textContent=fmt(D.month.amount);$('h2_pe').textContent=D.pending.count}}catch(e){}}
