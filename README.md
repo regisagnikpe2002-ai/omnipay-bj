@@ -1,10 +1,10 @@
 # OMNIPAY (ETS OMNIPAY, Bénin)
 
-Plateforme de paiement : Node/Express + Postgres (Neon), déployée sur Render. Site : https://www.omnipay-bj.com
+Plateforme de paiement : Node/Express + Postgres (Neon), déployée sur Railway (le déploiement part automatiquement à chaque fusion sur `main`). Site : https://www.omnipay-bj.com
 
 ## Démarrer
-- `npm install` puis `npm start` (variables dans `.env`, modèle : `.env.example`).
-- Les clés (FedaPay, Binance, etc.) ne vont **que** dans les variables d'environnement de Render, jamais dans le code ni dans une conversation.
+- `npm install`, `npm run check` (vérifie la syntaxe) puis `npm start` (variables dans `.env`, modèle : `.env.example`).
+- Les clés (FedaPay, Binance, etc.) ne vont **que** dans les variables d'environnement de Railway (service → Variables), jamais dans le code ni dans une conversation.
 
 ## Organisation
 - `server.js` : branche toutes les routes (fonction `mount`).
@@ -78,7 +78,7 @@ Plateforme de paiement : Node/Express + Postgres (Neon), déployée sur Render. 
 | `/api/web3` | Web3 | `routes/web3.js` |
 | `/api` | Binance | `routes/binance.js` |
 
-## Réglages Render utiles (international)
+## Réglages utiles (international, variables Railway)
 - `OMNIPAY_BANK` : coordonnées bancaires de réception (JSON) pour les dépôts par virement.
 - `BANK_OUT_FEE_PCT` (défaut 2), `BANK_OUT_FEE_MIN` (défaut 2000 F), `BANK_OUT_MIN_XOF` (défaut 20000 F) : frais et minimum des retraits par virement.
 - `EX_BUY_MARGIN_PCT` / `EX_SELL_MARGIN_PCT` : marge OMNICHANGE (crypto).
