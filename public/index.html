@@ -3547,9 +3547,9 @@ async function sendOtp(resend){
   if(!$('r_ph').value.trim())return msg('r_msg','Renseignez votre téléphone.');
   if($('r_pw').value.length<8)return msg('r_msg','Mot de passe : 8 caractères minimum.');
   try{
-    const d=await api('/api/email-otp/request',{body:{email,purpose:'register'}});
+    const d=await api('/api/email-otp/request',{body:{email,purpose:'register',phone:$('r_ph').value.trim()}});
     S.challengeId=d.challengeId;S.vToken='';S.vEmail='';
-    $('otpTo').textContent='Code à 6 chiffres envoyé à '+email.replace(/(.{2}).+(@.+)/,'$1•••$2')+'.';
+    $('otpTo').textContent=d.sms?'Code à 6 chiffres envoyé par SMS au '+$('r_ph').value.trim().replace(/.(?=.{3}$)/g,'•')+'.':'Code à 6 chiffres envoyé à '+email.replace(/(.{2}).+(@.+)/,'$1•••$2')+'.';
     boxes.forEach(b=>b.value='');step(2);boxes[0].focus();cooldown();
     if(resend===true)msg('o_msg','Nouveau code envoyé.',true)
   }catch(e){msg('r_msg',e.message)}

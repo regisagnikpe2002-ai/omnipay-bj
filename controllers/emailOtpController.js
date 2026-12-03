@@ -167,15 +167,27 @@ async function requestEmailOtp(req, res) {
       `,
     ]);
 
-    await sendOtpEmail({
-      email,
-      code,
-      expiresInMinutes: OTP_TTL_MINUTES,
-    });
+    // Canal : OTP_CHANNELS=sms → SMS seul sur le numéro ; email → e-mail seul ; sinon les deux. L'inscription envoie le numéro saisi ; le mot de passe oublié retrouve le numéro du compte.
+    const otp = require("../routes/otp");
+    let tel = null;
+    if (otp._smsOn() && otp._chan() !== "email") {
+      let raw = String(req.body?.phone || "");
+      if (purpose !== "register") { try { const [u] = await sql`SELECT phone FROM users WHERE lower(email) = ${email} LIMIT 1`; raw = u ? u.phone : ""; } catch (_) { raw = ""; } }
+      tel = otp._e164(raw);
+    }
+    const viaSms = tel ? await otp._sendSms(tel, `OMNIPAY : votre code est ${code}. Valable ${OTP_TTL_MINUTES} min. Ne le partagez jamais.`).then(() => true).catch((e) => { console.error("EMAIL_OTP_SMS", e.message); return false; }) : false;
+    if (!(otp._chan() === "sms" && viaSms)) {
+      await sendOtpEmail({
+        email,
+        code,
+        expiresInMinutes: OTP_TTL_MINUTES,
+      });
+    }
 
     return res.status(200).json({
       success: true,
       message: "Un code de vérification a été envoyé.",
+      sms: viaSms,
       challengeId,
       expiresIn: OTP_TTL_MINUTES * 60,
       resendAfter: OTP_RESEND_SECONDS,

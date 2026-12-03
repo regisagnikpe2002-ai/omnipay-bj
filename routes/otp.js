@@ -156,3 +156,7 @@ module.exports = router;
 module.exports.guard = guard;
 module.exports._e164 = e164;
 module.exports._enforced = enforced;
+module.exports._sendSms = sendSms;
+module.exports._smsOn = smsOn;
+module.exports._chan = chan;
+module.exports._emailOn = emailOn;
