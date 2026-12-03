@@ -48,7 +48,13 @@ router.get("/clients", adminOnly, async (req, res) => {
       ORDER BY coalesce((SELECT max(t.created_at) FROM transactions t WHERE t.wallet_id = w.id), u.created_at) DESC LIMIT 100`;
     const tot = (await q`SELECT count(*)::int AS clients, coalesce(sum(balance),0)::float AS held FROM wallets`)[0];
     const week = (await q`SELECT count(*)::int AS n FROM users WHERE created_at >= now() - interval '7 days'`)[0].n;
-    res.json({ totals: { clients: tot.clients, balanceHeld: tot.held, newThisWeek: week }, clients: rows.map((r) => ({ ...r, phone: maskPhone(r.phone) })) });
+    // Prénom, nom, identifiant OM et photo (selfie, avatar, photo d'entreprise ou logo) : tables facultatives, jamais bloquantes.
+    const ids = rows.map((r) => r.id);
+    const omMap = {}, phMap = {}, nmMap = {};
+    try { for (const r of await q`SELECT user_id::text AS id, code FROM account_ids WHERE user_id = ANY(${ids}::uuid[])`) omMap[r.id] = r.code; } catch (_) { /* table absente */ }
+    try { for (const r of await q`SELECT user_id::text AS id, data FROM user_photos WHERE user_id = ANY(${ids}::uuid[])`) phMap[r.id] = r.data; } catch (_) { /* table absente */ }
+    try { for (const r of await q`SELECT id::text AS id, coalesce(first_name,'') AS fn, coalesce(last_name,'') AS ln FROM users WHERE id = ANY(${ids}::uuid[])`) nmMap[r.id] = r; } catch (_) { /* colonnes absentes */ }
+    res.json({ totals: { clients: tot.clients, balanceHeld: tot.held, newThisWeek: week }, clients: rows.map((r) => ({ ...r, phone: maskPhone(r.phone), first_name: (nmMap[r.id] || {}).fn || "", last_name: (nmMap[r.id] || {}).ln || "", om_id: omMap[r.id] || "", photo: phMap[r.id] || "" })) });
   } catch (e) { console.error("ACTIVITY_CLIENTS", e.message); res.status(500).json({ error: "Erreur serveur." }); }
 });
 
