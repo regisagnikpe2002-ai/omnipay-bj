@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OMNIPAY</title>
 <meta name="description" content="OMNIPAY — votre quotidien financier tout-en-un : portefeuille, transferts, dépôts et retraits Mobile Money, parrainage.">
-<meta name="theme-color" content="#070b14">
-<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<meta name="theme-color" content="#12372a">
+<link rel="icon" type="image/svg+xml" href="/logo.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.json">
 <meta property="og:title" content="OMNIPAY"><meta property="og:description" content="Votre quotidien financier tout-en-un"><meta property="og:image" content="https://www.omnipay-bj.com/logo.svg"><meta property="og:url" content="https://www.omnipay-bj.com/">
@@ -326,6 +326,23 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
 .h2st small{display:block;opacity:.7;font-size:11px}.h2st b{font-size:15px}
 .h2h{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 8px}.h2h a{color:var(--mint);font-weight:700;font-size:13px;text-decoration:none}
 .h2tx{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 12px;margin:0 0 16px}
+
+/* ===== Style C : vert profond et or (choisi par Régis) — thème clair ===== */
+:root[data-theme=light]{--bg:#fbfaf6;--card:#ffffff;--card2:#f3f1e8;--line:#e3dfd2;--txt:#17221d;--mut:#55605a;--mint:#12372a;--mint2:#0d281f;--warn:#8a6414;--err:#b42323}
+:root[data-theme=light] body{background:#fbfaf6;font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+:root[data-theme=light] h1,:root[data-theme=light] h2,:root[data-theme=light] .h2v,:root[data-theme=light] .h2h b{font-family:'Fraunces',Georgia,serif;font-weight:600}
+:root[data-theme=light] .pri{background:#12372a;color:#fbfaf6}
+:root[data-theme=light] .h2bal,:root[data-theme=light] .bal{background:#12372a;box-shadow:0 10px 26px rgba(18,55,42,.22);color:#fbfaf6}
+:root[data-theme=light] .h2bal small{color:#e8c068;opacity:1}
+:root[data-theme=light] .h2act i{background:#f3f1e8!important;color:#12372a!important;border:1px solid #e3dfd2}
+:root[data-theme=light] .h2h a{color:#12372a}
+:root[data-theme=light] .card,:root[data-theme=light] .h2st,:root[data-theme=light] .h2tx{box-shadow:none}
+:root[data-theme=light] input:focus,:root[data-theme=light] select:focus{outline:2px solid #c9a24a}
+:root[data-theme=light] .msg.ok,:root[data-theme=light] .badge{background:#eaf1ec;color:#12372a;border-color:#cfe0d5}
+:root[data-theme=light] .demo,:root[data-theme=light] .tile .soon{background:#fbf1d4;color:#8a6414}
+:root[data-theme=light] button{transition:transform .1s ease,box-shadow .15s ease}
+:root[data-theme=light] button:active:not(:disabled){transform:translateY(2px) scale(.97);box-shadow:inset 0 0 0 2px #c9a24a}
+:root[data-theme=light] button:focus-visible{outline:3px solid #12372a;outline-offset:2px}
 </style>
 <button id="olfab" class="hide" aria-label="OLATOUNDE, assistante OMNIPAY. Touchez pour discuter, glissez pour déplacer."><img src="/olatounde-avatar.svg" alt="OLATOUNDE" onerror="this.style.display='none'"><i class="olon"></i></button><div id="olhint" class="hide">Glissez-moi où vous voulez sur l'écran. Touchez-moi pour discuter.</div>
 <script>

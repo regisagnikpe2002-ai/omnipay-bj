@@ -10,7 +10,7 @@
 //   OTP_ENFORCE=off        coupe l'exigence (par défaut actif, mais seulement si un canal d'envoi fonctionne : jamais de client bloqué sans moyen de recevoir le code)
 //   OTP_TTL_MIN (5) · OTP_TOKEN_MIN (5) · OTP_MAX_ATTEMPTS (5) · OTP_RESEND_SEC (45) · OTP_MAX_PER_HOUR (8) · OTP_SECRET (sinon JWT_SECRET)
 //   E-mail : le même envoi que les codes d'inscription (services/emailService).
-//   SMS : SMS_PROVIDER=twilio (TWILIO_SID, TWILIO_TOKEN, TWILIO_FROM) ou SMS_PROVIDER=infobip (INFOBIP_BASE, INFOBIP_KEY, SMS_SENDER). SMS_COUNTRY_CODE (229).
+//   SMS : SMS_PROVIDER=brevo (même BREVO_API_KEY, SMS_SENDER ≤ 11 lettres/chiffres), ou SMS_PROVIDER=twilio (TWILIO_SID, TWILIO_TOKEN, TWILIO_FROM) ou SMS_PROVIDER=infobip (INFOBIP_BASE, INFOBIP_KEY, SMS_SENDER). SMS_COUNTRY_CODE (229).
 const crypto = require("crypto");
 const express = require("express");
 const { neon } = require("@neondatabase/serverless");
@@ -32,7 +32,10 @@ const smsProvider = () => String(process.env.SMS_PROVIDER || "").toLowerCase();
 const smsOn = () => { const p = smsProvider();
   if (p === "twilio") return Boolean(process.env.TWILIO_SID && process.env.TWILIO_TOKEN && process.env.TWILIO_FROM);
   if (p === "infobip") return Boolean(process.env.INFOBIP_BASE && process.env.INFOBIP_KEY);
+  if (p === "brevo") return Boolean((process.env.BREVO_API_KEY || "").trim()); // même clé que les e-mails
   return false; };
+// OTP_CHANNELS=sms → code envoyé uniquement par SMS sur le numéro ; email → e-mail seul ; défaut : les deux.
+const chan = () => String(process.env.OTP_CHANNELS || "both").toLowerCase();
 const enforced = () => String(process.env.OTP_ENFORCE || "on").toLowerCase() !== "off" && (emailOn() || smsOn());
 const isDemo = () => { try { return require("../lib/appMode").isDemo(); } catch (_) { return String(process.env.APP_MODE || "").toLowerCase() === "demo"; } };
 
@@ -60,6 +63,12 @@ async function sendSms(to, text) {
       body: JSON.stringify({ messages: [{ destinations: [{ to: to.replace("+", "") }], from: process.env.SMS_SENDER || "OMNIPAY", text }] }) });
     if (!r.ok) throw new Error("SMS Infobip " + r.status); return;
   }
+  if (p === "brevo") {
+    const sender = String(process.env.SMS_SENDER || "OMNIPAY").replace(/[^A-Za-z0-9]/g, "").slice(0, 11) || "OMNIPAY";
+    const r = await fetch("https://api.brevo.com/v3/transactionalSMS/sms", { method: "POST", headers: { "api-key": process.env.BREVO_API_KEY.trim(), "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ sender, recipient: to.replace("+", ""), content: text, type: "transactional" }) });
+    if (!r.ok) { let m = ""; try { m = ((await r.json()).message || "").slice(0, 120); } catch (_) {} throw new Error("SMS Brevo " + r.status + (m ? " : " + m : "")); } return;
+  }
   throw new Error("SMS non configuré");
 }
 async function sendMail(email, code, mins) { return require("../services/emailService").sendOtpEmail({ email, code, expiresInMinutes: mins }); }
@@ -79,7 +88,7 @@ router.post("/request", requireAuth, async (req, res) => {
     await ensure(); const uid = req.user.userId, q = sql();
     const [u] = await q`SELECT email, phone FROM users WHERE id = ${uid}::uuid`;
     if (!u) return res.status(404).json({ error: "Compte introuvable." });
-    const tel = e164(u.phone), canMail = emailOn() && u.email, canSms = smsOn() && tel;
+    const tel = e164(u.phone), canMail = chan() !== "sms" && emailOn() && u.email, canSms = chan() !== "email" && smsOn() && tel;
     if (!canMail && !canSms) return res.status(503).json({ error: "Envoi du code momentanément indisponible. Réessayez dans quelques minutes." });
     const [last] = await q`SELECT extract(epoch FROM now() - created_at)::int AS age FROM otp_tx WHERE user_id = ${uid}::uuid ORDER BY created_at DESC LIMIT 1`;
     if (last && last.age < num("OTP_RESEND_SEC", 45)) return res.status(429).json({ error: "Patientez un instant avant de redemander un code.", retryAfter: num("OTP_RESEND_SEC", 45) - last.age });
@@ -138,7 +147,7 @@ function guard(req, res, next) {
         const r = await sql()`UPDATE otp_tx SET used_at = now() WHERE token_hash = ${h("t:" + tok)} AND user_id = ${req.user.userId}::uuid AND used_at IS NULL AND token_exp > now() RETURNING id`;
         if (r.length) return next();
       }
-      res.status(428).json({ otpRequired: true, error: "Confirmez l'opération avec le code reçu par e-mail et SMS.", action: p });
+      res.status(428).json({ otpRequired: true, error: "Confirmez l'opération avec le code reçu par SMS sur votre numéro (ou par e-mail).", action: p });
     } catch (e) { console.error("OTP_GUARD", e.message); res.status(503).json({ error: "Vérification indisponible. Réessayez." }); }
   });
 }
