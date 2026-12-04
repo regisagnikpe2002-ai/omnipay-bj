@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Espace Entreprise · OMNIPAY</title>
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--tx:#14201b;--mut:#64736c;--line:#e2e8e4;--pri:#0f3d2e;--pri2:#165a43;--gold:#b8892b;--ok:#0a7d4f;--warn:#b7791f;--err:#b42318;--side:#0f3d2e;--sidetx:#cfe3d9}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1512;--card:#14201b;--tx:#e8f0ec;--mut:#94a89f;--line:#22332b;--pri:#2f9e75;--pri2:#3fb386;--gold:#d9a94a;--side:#0a110e;--sidetx:#a9c2b6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--pri2)}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--side);color:var(--sidetx);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;color:#fff;font-weight:800;letter-spacing:.3px;font-size:18px}
+.brand i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--gold),#e6c36d);display:inline-block}
+nav button{all:unset;box-sizing:border-box;width:100%;padding:11px 12px;border-radius:10px;cursor:pointer;display:flex;gap:10px;align-items:center;color:inherit;font-weight:600}
+nav button:hover{background:rgba(255,255,255,.07)}
+nav button[aria-current=page]{background:rgba(255,255,255,.13);color:#fff}
+.sp{flex:1}
+.who{font-size:12px;opacity:.8;padding:10px;border-top:1px solid rgba(255,255,255,.12)}
+main{padding:24px clamp(16px,3vw,36px);max-width:1180px;width:100%}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:24px;margin:0}
+.sub{color:var(--mut);margin:2px 0 0}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--card)}
+.b-ok{color:var(--ok);border-color:#a9dcc5}.b-warn{color:var(--warn);border-color:#ecd39b}.b-mut{color:var(--mut)}.b-err{color:var(--err);border-color:#f0b4ae}
+.grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi small{color:var(--mut);display:block}.kpi b{font-size:26px;display:block;margin-top:4px}
+.kpi.g b{color:var(--gold)}
+h2{font-size:16px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border:0}
+.tw{overflow-x:auto}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);min-width:0}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.btn{font:inherit;font-weight:700;padding:10px 16px;border-radius:10px;border:0;background:var(--pri);color:#fff;cursor:pointer}
+.btn.sec{background:transparent;color:var(--pri2);border:1.5px solid var(--line)}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn.danger{background:var(--err)}
+.btn:disabled{opacity:.5;cursor:default}
+.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.empty{color:var(--mut);text-align:center;padding:26px 8px}
+pre{background:#0d1512;color:#cfe3d9;padding:12px;border-radius:10px;overflow:auto;font-size:12.5px}
+.note{background:rgba(184,137,43,.12);border:1px solid rgba(184,137,43,.35);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--pri);color:#fff;padding:11px 18px;border-radius:12px;display:none;z-index:9;max-width:90vw}
+#toast.err{background:var(--err)}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all}
+@media(max-width:820px){
+ .app{grid-template-columns:1fr}
+ aside{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;padding:6px;z-index:5;gap:0;overflow-x:auto;border-top:1px solid rgba(255,255,255,.1)}
+ .brand,.who,.sp{display:none}
+ nav{display:flex;width:100%}nav button{flex-direction:column;gap:2px;font-size:11px;padding:8px 6px;text-align:center;align-items:center;justify-content:center;min-width:64px}
+ main{padding-bottom:96px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="brand"><i></i>OMNIPAY <span style="font-weight:500;opacity:.7;font-size:13px">Entreprise</span></div>
+ <nav id="nav"></nav>
+ <div class="sp"></div>
+ <div class="who" id="who"></div>
+</aside>
+<main>
+ <header class="top">
+  <div><h1 id="title">Vue d'ensemble</h1><p class="sub" id="subtitle"></p></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+   <span class="badge" id="planbadge">…</span>
+   <select id="mode" title="Mode"><option value="test">Mode test</option><option value="live">Mode réel</option></select>
+   <button class="btn" id="newpay">+ Nouvel encaissement</button>
+  </div>
+ </header>
+ <section id="view"><div class="empty">Chargement…</div></section>
+</main>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+"use strict";
+var TOKEN="";try{TOKEN=localStorage.getItem("omnipayAccessToken")||""}catch(e){}
+var OV=null,TAB="home",MODE="test";
+var TABS=[["home","▦","Vue d'ensemble"],["pay","₣","Encaissements"],["out","⇄","Versements"],["staff","☰","Paie & équipe"],["dev","⌘","Développeurs"],["set","⚙","Paramètres"]];
+function $(i){return document.getElementById(i)}
+function E(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function F(n){return Number(n||0).toLocaleString("fr-FR")+" F"}
+function D(d){if(!d)return "";var x=new Date(d);return x.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"})+" "+x.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
+function toast(t,err){var e=$("toast");e.textContent=t;e.className=err?"err":"";e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},3500)}
+function api(u,body,method){
+ var o={method:method||(body?"POST":"GET"),headers:{"Authorization":"Bearer "+TOKEN}};
+ if(body){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}
+ return fetch(u,o).then(function(r){
+  if(r.status===401){location.href="/?next=entreprise";throw new Error("Session expirée")}
+  var ct=r.headers.get("content-type")||"";
+  if(ct.indexOf("json")<0)return r.text();
+  return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"Erreur");return d});
+ });
+}
+function copy(t){try{navigator.clipboard.writeText(t);toast("Copié")}catch(e){toast("Copie impossible",1)}}
+window.__copy=copy;
+var ST={pending:["En attente","b-warn"],paid:["Réglé","b-ok"],refunded:["Remboursé","b-mut"],cancelled:["Annulé","b-mut"],expired:["Expiré","b-mut"],awaiting:["À confirmer","b-warn"],confirmed:["Confirmé","b-ok"],rejected:["Refusé","b-err"],completed:["Réglé","b-ok"],failed:["Échoué","b-err"]};
+function badge(s){var x=ST[s]||[s,"b-mut"];return '<span class="badge '+x[1]+'">'+E(x[0])+"</span>"}
+
+function nav(){
+ $("nav").innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'"'+(t[0]===TAB?' aria-current="page"':"")+'><span>'+t[1]+"</span>"+E(t[2])+"</button>"}).join("");
+ Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){go(b.getAttribute("data-t"))}});
+}
+function go(t){TAB=t;nav();render()}
+
+function load(){
+ return api("/api/business/overview").then(function(o){
+  OV=o;
+  $("planbadge").textContent=o.pro?"Offre Pro":"Offre Standard";$("planbadge").className="badge "+(o.pro?"b-ok":"b-mut");
+  $("who").textContent=(o.profile&&o.profile.businessName)||"Compte entreprise";
+ });
+}
+function render(){
+ var t=TABS.filter(function(x){return x[0]===TAB})[0];
+ $("title").textContent=t[2];
+ $("subtitle").textContent={home:"Activité de votre entreprise",pay:"Tous vos paiements clients",out:"Fonds reçus et demandes de versement",staff:"Salaires et prestataires payés en lot",dev:"Clés d'API, webhooks et exemples",set:"Identité commerciale et notifications"}[TAB];
+ var v=$("view");v.innerHTML='<div class="empty">Chargement…</div>';
+ ({home:vHome,pay:vPay,out:vOut,staff:vStaff,dev:vDev,set:vSet})[TAB](v).catch(function(e){v.innerHTML='<div class="empty">'+E(e.message)+"</div>"});
+}
+
+function payTable(list,actions){
+ if(!list.length)return '<div class="empty">Aucun encaissement pour le moment.</div>';
+ return '<div class="tw"><table><thead><tr><th>Date</th><th>Description</th><th>Référence</th><th>Montant</th><th>Net</th><th>Statut</th>'+(actions?"<th></th>":"")+"</tr></thead><tbody>"+list.map(function(p){
+  var a="";if(actions){
+   if(p.status==="pending")a='<button class="btn sm sec" onclick="__copy(\''+E(p.checkoutUrl)+'\')">Copier le lien</button> <button class="btn sm sec" onclick="__act(\''+E(p.id)+'\',\'cancel\')">Annuler</button>';
+   else if(p.status==="paid")a='<button class="btn sm sec" onclick="__act(\''+E(p.id)+'\',\'refund\')">Rembourser</button>';
+  }
+  return "<tr><td>"+E(D(p.createdAt))+"</td><td>"+E(p.description||"—")+"</td><td class=mono>"+E(p.reference||"—")+"</td><td><b>"+F(p.amount)+"</b>"+(p.mode==="test"?' <span class="badge b-mut">test</span>':"")+"</td><td>"+(p.net!=null?F(p.net):"—")+"</td><td>"+badge(p.status)+"</td>"+(actions?"<td>"+a+"</td>":"")+"</tr>";
+ }).join("")+"</tbody></table></div>";
+}
+window.__act=function(id,act){
+ if(!confirm(act==="refund"?"Rembourser ce paiement au client ?":"Annuler ce lien de paiement ?"))return;
+ api("/api/business/payments/"+encodeURIComponent(id)+"/"+act,{}).then(function(){toast("Fait");return load()}).then(render).catch(function(e){toast(e.message,1)});
+};
+
+function vHome(v){
+ var o=OV,p=o.payments,paid=p.filter(function(x){return x.status==="paid"&&x.mode==="live"}),pend=p.filter(function(x){return x.status==="pending"});
+ var today=new Date().toDateString(),tod=paid.filter(function(x){return new Date(x.paidAt||x.createdAt).toDateString()===today}).reduce(function(s,x){return s+(x.net||0)},0);
+ v.innerHTML='<div class="grid kpis">'
+  +'<div class="card kpi g"><small>Net encaissé (réel)</small><b>'+F(o.stats.netXof)+'</b></div>'
+  +'<div class="card kpi"><small>Paiements réglés</small><b>'+o.stats.paidCount+'</b></div>'
+  +'<div class="card kpi"><small>Aujourd\'hui</small><b>'+F(tod)+'</b></div>'
+  +'<div class="card kpi"><small>En attente</small><b>'+pend.length+'</b></div></div>'
+  +(o.pro?"":'<div class="note"><b>Mode test actif.</b> Vous pouvez tout essayer gratuitement. L\'encaissement en mode réel demande l\'offre Pro (frais '+o.fees.pro+' % au lieu de '+o.fees.standard+' %, minimum '+o.fees.min+' F).</div>')
+  +'<div class="card"><h2>Derniers encaissements</h2>'+payTable(p.slice(0,8),false)+"</div>";
+ return Promise.resolve();
+}
+function vPay(v){
+ var o=OV;
+ v.innerHTML='<div class="tools"><input id="q" placeholder="Rechercher (description, référence)" style="flex:1;min-width:200px"><select id="f"><option value="">Tous les statuts</option><option value="pending">En attente</option><option value="paid">Réglés</option><option value="refunded">Remboursés</option><option value="expired">Expirés</option><option value="cancelled">Annulés</option></select><button class="btn sec" id="csv">Exporter CSV</button></div><div class="card" id="pl"></div>';
+ function draw(){
+  var q=$("q").value.toLowerCase(),f=$("f").value;
+  $("pl").innerHTML=payTable(o.payments.filter(function(p){return(!f||p.status===f)&&(!q||((p.description||"")+" "+(p.reference||"")).toLowerCase().indexOf(q)>=0)}),true);
+ }
+ $("q").oninput=draw;$("f").onchange=draw;draw();
+ $("csv").onclick=function(){
+  fetch("/api/business/export.csv",{headers:{Authorization:"Bearer "+TOKEN}}).then(function(r){return r.blob()}).then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="omnipay-encaissements.csv";a.click()}).catch(function(){toast("Export impossible",1)});
+ };
+ return Promise.resolve();
+}
+function vOut(v){
+ return Promise.all([api("/api/business/collections").catch(function(){return{collections:[]}}),api("/api/business/payout-requests").catch(function(){return{requests:[]}})]).then(function(r){
+  var c=r[0].collections,q=r[1].requests;
+  v.innerHTML='<div class="grid two"><div class="card"><h2>Fonds reçus (Mobile Money)</h2>'+(c.length?'<div class="tw"><table><thead><tr><th>Date</th><th>Source</th><th>Opérateur</th><th>Montant</th><th>Statut</th></tr></thead><tbody>'+c.map(function(x){return"<tr><td>"+E(D(x.created_at))+"</td><td>"+E(x.source)+"</td><td>"+E((x.operator||"").toUpperCase())+"</td><td><b>"+F(x.amount)+"</b></td><td>"+badge(x.status)+"</td></tr>"}).join("")+"</tbody></table></div>":'<div class="empty">Aucun fonds reçu.</div>')+"</div>"
+  +'<div class="card"><h2>Demandes de versement</h2>'+(q.length?'<div class="tw"><table><thead><tr><th>Date</th><th>Bénéficiaire</th><th>Montant</th><th>Statut</th><th></th></tr></thead><tbody>'+q.map(function(x){return"<tr><td>"+E(D(x.created_at))+"</td><td>"+E((x.operator||"").toUpperCase())+" "+E(x.phone)+"<br><small class=mono>"+E(x.reference||"")+"</small></td><td><b>"+F(x.amount)+"</b></td><td>"+badge(x.status)+"</td><td>"+(x.status==="awaiting"?'<button class="btn sm" onclick="__pr(\''+E(x.id)+'\',\'done\')">Valider</button> <button class="btn sm sec" onclick="__pr(\''+E(x.id)+'\',\'reject\')">Refuser</button>':"")+"</td></tr>"}).join("")+"</tbody></table></div>":'<div class="empty">Aucune demande en attente.</div>')+"</div></div>";
+ });
+}
+window.__pr=function(id,a){
+ if(!confirm(a==="done"?"Confirmer cette demande de versement ?":"Refuser cette demande ?"))return;
+ api("/api/business/payout-requests/"+encodeURIComponent(id)+"/"+a,{}).then(function(){toast("Fait");render()}).catch(function(e){toast(e.message,1)});
+};
+function vStaff(v){
+ return api("/api/business/employees").then(function(r){
+  var L=r.employees||[];
+  v.innerHTML='<div class="grid two"><div class="card"><h2>Bénéficiaires ('+L.length+')</h2>'+(L.length?'<div class="tw"><table><thead><tr><th>Nom</th><th>Numéro</th><th>Montant</th><th>Jour</th><th></th></tr></thead><tbody>'+L.map(function(x){return"<tr><td>"+E(x.name)+"</td><td>"+E((x.operator||"").toUpperCase())+" "+E(x.phone)+"</td><td>"+F(x.amount)+"</td><td>"+(x.payDay?"le "+x.payDay:"—")+"</td><td>"+(x.due?'<span class="badge b-warn">À payer</span> ':"")+'<button class="btn sm sec" onclick="__emp(\''+E(x.id)+'\',\'paid\')">Marquer payé</button> <button class="btn sm sec" onclick="__emp(\''+E(x.id)+'\',\'del\')">Supprimer</button></td></tr>'}).join("")+"</tbody></table></div>":'<div class="empty">Aucun bénéficiaire.</div>')+"</div>"
+  +'<div class="card"><h2>Ajouter un bénéficiaire</h2><label>Nom</label><input id="en" maxlength="60" style="width:100%"><label>Opérateur</label><select id="eo" style="width:100%"><option value="mtn">MTN</option><option value="moov">Moov</option><option value="celtiis">Celtiis</option></select><label>Numéro</label><input id="ep" inputmode="tel" style="width:100%" placeholder="01 XX XX XX XX"><label>Montant (FCFA)</label><input id="ea" type="number" inputmode="numeric" min="0" style="width:100%"><label>Jour de paie (1 à 28, facultatif)</label><input id="ed" type="number" min="1" max="28" style="width:100%"><p><button class="btn" id="eadd">Ajouter</button></p></div></div>';
+  $("eadd").onclick=function(){
+   api("/api/business/employees",{name:$("en").value,operator:$("eo").value,phone:$("ep").value,amount:Number($("ea").value)||0,payDay:$("ed").value?Number($("ed").value):null}).then(function(){toast("Ajouté");render()}).catch(function(e){toast(e.message,1)});
+  };
+ });
+}
+window.__emp=function(id,a){
+ if(a==="del"&&!confirm("Supprimer ce bénéficiaire ?"))return;
+ (a==="del"?api("/api/business/employees/"+encodeURIComponent(id),null,"DELETE"):api("/api/business/employees/"+encodeURIComponent(id)+"/paid",{})).then(function(){render()}).catch(function(e){toast(e.message,1)});
+};
+function vDev(v){
+ var o=OV,ex='curl -X POST '+o.api+'/v1/payments \\\n  -H "Authorization: Bearer omp_test_…" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"amount":5000,"description":"Commande 12","reference":"CMD-12"}\'';
+ v.innerHTML='<div class="grid two"><div class="card"><h2>Clés d\'API</h2>'+(o.keys.length?'<div class="tw"><table><thead><tr><th>Nom</th><th>Mode</th><th>Clé</th><th>Dernier usage</th><th></th></tr></thead><tbody>'+o.keys.map(function(k){return"<tr><td>"+E(k.name)+"</td><td>"+badge(k.mode==="live"?"paid":"pending").replace(/>(Réglé|En attente)</,">"+(k.mode==="live"?"Réel":"Test")+"<")+"</td><td class=mono>"+E(k.prefix)+"</td><td>"+E(k.last_used?D(k.last_used):"jamais")+'</td><td><button class="btn sm danger" onclick="__rev(\''+E(k.id)+'\')">Révoquer</button></td></tr>'}).join("")+"</tbody></table></div>":'<div class="empty">Aucune clé.</div>')
+  +'<label>Nom de la clé</label><input id="kn" maxlength="40" value="Ma clé" style="width:100%"><label>Mode</label><select id="km" style="width:100%"><option value="test">Test (gratuit)</option><option value="live">Réel (offre Pro)</option></select><p><button class="btn" id="kadd">Créer une clé</button></p><div id="knew"></div></div>'
+  +'<div class="card"><h2>Exemple : créer un paiement</h2><pre>'+E(ex)+'</pre><p class="sub">Réponse : un <b>checkoutUrl</b> à envoyer à votre client. Vous recevez un webhook signé quand il a payé.</p><p class="sub">Frais : '+o.fees.standard+' % (Standard) · '+o.fees.pro+' % (Pro) · minimum '+o.fees.min+' F.</p></div></div>';
+ $("kadd").onclick=function(){
+  api("/api/business/keys",{name:$("kn").value,mode:$("km").value}).then(function(r){$("knew").innerHTML='<div class="note"><b>Copiez cette clé maintenant, elle ne sera plus affichée.</b><br><span class="mono">'+E(r.key)+'</span><p><button class="btn sm" onclick="__copy(\''+E(r.key)+'\')">Copier</button></p></div>';return load()}).catch(function(e){toast(e.message,1)});
+ };
+ return Promise.resolve();
+}
+window.__rev=function(id){if(!confirm("Révoquer cette clé ? Les applications qui l'utilisent cesseront de fonctionner."))return;api("/api/business/keys/"+encodeURIComponent(id)+"/revoke",{}).then(function(){return load()}).then(render).catch(function(e){toast(e.message,1)})};
+function vSet(v){
+ var p=OV.profile||{};
+ v.innerHTML='<div class="card" style="max-width:560px"><h2>Identité commerciale</h2><label>Nom commercial (affiché à vos clients)</label><input id="sn" maxlength="40" style="width:100%" value="'+E(p.businessName||"")+'"><label>URL de webhook (https://)</label><input id="sw" maxlength="300" style="width:100%" value="'+E(p.webhookUrl||"")+'" placeholder="https://monsite.com/omnipay-webhook">'+(p.webhookSecret?'<label>Secret de signature</label><div class="mono">'+E(p.webhookSecret)+' <button class="btn sm sec" onclick="__copy(\''+E(p.webhookSecret)+'\')">Copier</button></div>':"")+'<p><button class="btn" id="ssave">Enregistrer</button></p></div>';
+ $("ssave").onclick=function(){api("/api/business/settings",{businessName:$("sn").value,webhookUrl:$("sw").value}).then(function(){toast("Enregistré");return load()}).then(render).catch(function(e){toast(e.message,1)})};
+ return Promise.resolve();
+}
+
+/* Nouvel encaissement */
+$("newpay").onclick=function(){
+ var v=$("view");TAB="pay";nav();$("title").textContent="Nouvel encaissement";$("subtitle").textContent="Créez un lien à envoyer à votre client";
+ v.innerHTML='<div class="card" style="max-width:520px"><label>Montant (FCFA)</label><input id="na" type="number" inputmode="numeric" min="100" style="width:100%" placeholder="5000"><label>Description</label><input id="nd" maxlength="120" style="width:100%" placeholder="Commande 12"><label>Référence (facultatif)</label><input id="nr" maxlength="60" style="width:100%"><label>Validité du lien</label><select id="ne" style="width:100%"><option value="60">1 heure</option><option value="1440">24 heures</option><option value="10080">7 jours</option></select><p><button class="btn" id="ngo">Créer le lien</button> <button class="btn sec" onclick="__back()">Annuler</button></p><div id="nres"></div></div>';
+ $("ngo").onclick=function(){
+  this.disabled=true;var b=this;
+  api("/api/business/payments",{amount:Number($("na").value),description:$("nd").value,reference:$("nr").value,expiresMinutes:Number($("ne").value),mode:MODE}).then(function(p){
+   var u=p.checkoutUrl||(p.payment&&p.payment.checkoutUrl)||"";
+   $("nres").innerHTML='<div class="note"><b>Lien prêt'+(MODE==="test"?" (mode test)":"")+'</b><br><span class="mono">'+E(u)+'</span><p><button class="btn sm" onclick="__copy(\''+E(u)+'\')">Copier</button> <a class="btn sm sec" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("Payer avec OMNIPAY : "+u)+'">WhatsApp</a></p></div>';
+   return load();
+  }).catch(function(e){toast(e.message,1)}).then(function(){b.disabled=false});
+ };
+};
+window.__back=function(){go("pay")};
+$("mode").onchange=function(){MODE=this.value;toast(MODE==="live"?"Mode réel : l'offre Pro est requise":"Mode test")};
+
+if(!TOKEN){location.href="/?next=entreprise"}
+else{nav();load().then(render).catch(function(e){$("view").innerHTML='<div class="empty">'+E(e.message)+"</div>"})}
+})();
+</script>
+</body>
+</html>
