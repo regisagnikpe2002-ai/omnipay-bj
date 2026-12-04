@@ -85,7 +85,7 @@ async function viaMoov() { return { status: "unavailable", detail: "Moov Money :
 async function viaCeltiis() { return { status: "unavailable", detail: "Celtiis Cash : API non encore fournie (traitement manuel)." }; }
 
 // ---- Canal PawaPay (MTN_MOMO_BEN, MOOV_BEN) : retrait envoyé par API ; le statut final est relu chez PawaPay (routes/pawapay.js). ----
-// Activé seulement par PAYOUT_ROUTE_MTN=pawapay / PAYOUT_ROUTE_MOOV=pawapay. Plafond par retrait : PAWAPAY_PAYOUT_MAX_XOF (défaut 50000).
+// Activé seulement par PAYOUT_ROUTE_MTN=pawapay / PAYOUT_ROUTE_MOOV=pawapay. Plafond par retrait : PAWAPAY_PAYOUT_MAX_XOF (facultatif, aucun par défaut).
 async function viaPawapay({ txId, operator, phone, amount }) {
   const pw = require("./pawapay.js");
   if (!pw.ready()) return { status: "unavailable", detail: "PawaPay non configuré." };
@@ -93,7 +93,7 @@ async function viaPawapay({ txId, operator, phone, amount }) {
   if (pw.env() !== "live" && !["on", "true", "1", "yes"].includes(String(process.env.PAWAPAY_SANDBOX_PAYOUTS || "off").toLowerCase())) return { status: "unavailable", detail: "PawaPay est en mode test (aucun argent réel) : traitement manuel." };
   const provider = pw.providerCode(operator);
   if (!provider) return { status: "unavailable", detail: "PawaPay ne couvre que MTN et Moov au Bénin (traitement manuel pour cet opérateur)." };
-  const cap = Number(process.env.PAWAPAY_PAYOUT_MAX_XOF) > 0 ? Number(process.env.PAWAPAY_PAYOUT_MAX_XOF) : 50000;
+  const cap = Number(process.env.PAWAPAY_PAYOUT_MAX_XOF) > 0 ? Number(process.env.PAWAPAY_PAYOUT_MAX_XOF) : 1e15;
   if (Number(amount) > cap) return { status: "unavailable", detail: `Au-dessus du plafond automatique (${cap} F) : traitement manuel.` };
   const r = await pw.initiatePayout({ payoutId: String(txId), amount, phone, provider });
   if (r.status === "ACCEPTED" || r.status === "DUPLICATE_IGNORED") return { status: "sent", detail: "PawaPay accepté", ref: String(txId) };
@@ -103,14 +103,14 @@ async function viaPawapay({ txId, operator, phone, amount }) {
 // ---- Canal FedaPay : transferts sortants uniquement (PAYOUT_ROUTE_<OPÉRATEUR>=fedapay) ----
 async function viaFedapay(args) { return require("./fedapay.js").payout(args); }
 // ---- Canal FeexPay (PAYOUT_ROUTE_MTN / PAYOUT_ROUTE_MOOV = feexpay) : retrait Mobile Money Bénin par API. Statut final par webhook signé (routes/feexpayCashin.js). ----
-// Variables : FEEXPAY_API_KEY, FEEXPAY_SHOP_ID ; plafond par retrait FEEXPAY_PAYOUT_MAX_XOF (défaut 50000). MTN, Moov et Celtiis.
+// Variables : FEEXPAY_API_KEY, FEEXPAY_SHOP_ID ; plafond par retrait FEEXPAY_PAYOUT_MAX_XOF (facultatif, aucun par défaut). MTN, Moov et Celtiis.
 async function viaFeexpay({ txId, operator, phone, amount }) {
   if (!process.env.FEEXPAY_API_KEY || !process.env.FEEXPAY_SHOP_ID) return { status: "unavailable", detail: "Prestataire non configuré." };
   if (/^testkey/i.test(String(process.env.FEEXPAY_API_KEY).trim()) && !["on", "true", "1", "yes"].includes(String(process.env.FEEXPAY_ALLOW_SANDBOX || "off").toLowerCase())) return { status: "unavailable", detail: "Clé de test (aucun argent réel) : traitement manuel." };
   const op = String(operator).toLowerCase(), net = { mtn: "MTN", moov: "MOOV", celtiis: "CELTIIS BJ" }[op];
   const path = op === "celtiis" ? "/api/payouts/public/celtiis_bj" : "/api/payouts/public/transfer/global";
   if (!net) return { status: "unavailable", detail: "Cet opérateur : traitement manuel." };
-  const cap = Number(process.env.FEEXPAY_PAYOUT_MAX_XOF) > 0 ? Number(process.env.FEEXPAY_PAYOUT_MAX_XOF) : 50000;
+  const cap = Number(process.env.FEEXPAY_PAYOUT_MAX_XOF) > 0 ? Number(process.env.FEEXPAY_PAYOUT_MAX_XOF) : 1e15;
   if (Number(amount) > cap) return { status: "unavailable", detail: `Au-dessus du plafond automatique (${cap} F) : traitement manuel.` };
   if (Number(amount) < 50) return { status: "unavailable", detail: "Montant minimum 50 F." };
   let d = String(phone || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); if (d.startsWith("229")) d = d.slice(3); if (d.length === 8) d = "01" + d;

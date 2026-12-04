@@ -174,12 +174,12 @@ router.get("/routes", adminOnly, async (req, res) => {
       : route === "momo" ? (po.momoConfigured() ? { ok: true, note: "API MTN configurée." } : { ok: false, note: "API MTN non configurée." })
       : route === "paydunya" ? (on("PAYDUNYA_ENABLED") ? { ok: true, note: "PayDunya activé." } : { ok: false, note: "PayDunya désactivé." })
       : route === "fedapay" ? (() => { const fp = require("../providers/fedapay.js"); const live = fp.ready() && (fp.env() === "live" || on("FEDAPAY_SANDBOX_PAYOUTS"));
-          return live ? { ok: true, note: "FedaPay prêt (retraits automatiques, plafond " + fp.cap() + " F)." } : { ok: false, note: fp.ready() ? "FedaPay en mode test : aucun argent réel." : "FedaPay : clé absente." }; })()
+          return live ? { ok: true, note: "FedaPay prêt (retraits automatiques" + (fp.cap() < 1e14 ? ", plafond " + fp.cap() + " F" : ", sans plafond") + ")." } : { ok: false, note: fp.ready() ? "FedaPay en mode test : aucun argent réel." : "FedaPay : clé absente." }; })()
       : route === "pawapay" ? (() => { const pw = require("../providers/pawapay.js"); return pw.ready() && (pw.env() === "live" || on("PAWAPAY_SANDBOX_PAYOUTS")) ? { ok: true, note: "PawaPay prêt." } : { ok: false, note: "PawaPay non prêt (clé absente ou mode test)." }; })()
       : route === "feexpay" ? (() => { const k = String(process.env.FEEXPAY_API_KEY || "").trim();
           if (!k || !process.env.FEEXPAY_SHOP_ID) return { ok: false, note: "Clé ou ID boutique absent(e)." };
           if (/^testkey/i.test(k) && !on("FEEXPAY_ALLOW_SANDBOX")) return { ok: false, note: "Clé de test : aucun argent réel (retraits manuels)." };
-          return { ok: true, note: "Prêt (retraits automatiques, plafond " + (Number(process.env.FEEXPAY_PAYOUT_MAX_XOF) > 0 ? Number(process.env.FEEXPAY_PAYOUT_MAX_XOF) : 50000) + " F)." }; })()
+          return { ok: true, note: "Prêt (retraits automatiques" + (Number(process.env.FEEXPAY_PAYOUT_MAX_XOF) > 0 ? ", plafond " + Number(process.env.FEEXPAY_PAYOUT_MAX_XOF) + " F" : ", sans plafond") + ")." }; })()
       : { ok: false, note: "API non encore fournie." };
     const operators = ["mtn", "moov", "celtiis"].map((op) => { const route = po.routeFor(op); return { operator: op, route, ...ready(route) }; });
     let accounts = [];
@@ -189,7 +189,7 @@ router.get("/routes", adminOnly, async (req, res) => {
     const pend = (await q`SELECT count(*)::int AS n FROM inbound_payments WHERE status = 'received'`)[0].n;
     res.json({ operators, pispi: { payin: "Entrant : alias PI-SPI + saisie admin (API Ecobank à venir)", payout: "Sortant : « Envoyer » dans l'app Ecobank puis « Payé » (API à venir)" },
       inboundSecretSet: (process.env.CHANNEL_INBOUND_SECRET || "").trim().length >= 32, payinAccounts: accounts, last24h: last, toReconcile: pend,
-      autoPayout: on("AUTO_PAYOUT"), autoDayMax: Number(process.env.AUTO_PAYOUT_DAY_MAX_XOF || 1000000) });
+      autoPayout: on("AUTO_PAYOUT"), autoDayMax: Number(process.env.AUTO_PAYOUT_DAY_MAX_XOF || 0) });
   } catch (e) { console.error("CHANNEL_ROUTES", e.message); res.status(500).json({ error: "Erreur serveur." }); }
 });
 

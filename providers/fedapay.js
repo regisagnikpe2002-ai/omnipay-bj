@@ -2,7 +2,7 @@
 // OMNIPAY — RAIL FEDAPAY : TRANSFERTS SORTANTS UNIQUEMENT (Mobile Money). FICHIER AJOUTÉ.
 // Totalement séparé du fonds de réserve OMNICHECK : aucune table ni route commune. FedaPay débite SON propre solde marchand (à alimenter dans le tableau de bord FedaPay).
 // Activation : PAYOUT_ROUTE_MTN / PAYOUT_ROUTE_MOOV / PAYOUT_ROUTE_CELTIIS = fedapay (providers/payoutRouter.js).
-// Réglages Render : FEDAPAY_SECRET_KEY (clé secrète), FEDAPAY_ENV (live | sandbox, défaut live), FEDAPAY_PAYOUT_MAX_XOF (plafond automatique, 50000),
+// Réglages Render : FEDAPAY_SECRET_KEY (clé secrète), FEDAPAY_ENV (live | sandbox, défaut live), FEDAPAY_PAYOUT_MAX_XOF (plafond automatique, facultatif : aucun par défaut),
 //   FEDAPAY_MODE_MTN / FEDAPAY_MODE_MOOV / FEDAPAY_MODE_CELTIIS (mode du retrait chez FedaPay ; défauts Bénin : mtn_open / moov / sbin),
 //   FEDAPAY_SANDBOX_PAYOUTS=on (autorise l'essai en sandbox : aucun argent réel ne bouge).
 // Sécurité : jamais de double envoi. Une ligne par retrait (fedapay_payouts, clé = id de la transaction) est écrite AVANT l'appel ; si la réponse est incertaine, on ne renvoie jamais.
@@ -13,7 +13,7 @@ const key = () => String(process.env.FEDAPAY_SECRET_KEY || "").trim();
 const env = () => (String(process.env.FEDAPAY_ENV || process.env.FEDAPAY_ENVIRONMENT || "live").toLowerCase() === "sandbox" ? "sandbox" : "live");
 const base = () => (env() === "sandbox" ? "https://sandbox-api.fedapay.com/v1" : "https://api.fedapay.com/v1");
 const ready = () => key().length > 15;
-const cap = () => (Number(process.env.FEDAPAY_PAYOUT_MAX_XOF) > 0 ? Number(process.env.FEDAPAY_PAYOUT_MAX_XOF) : 50000);
+const cap = () => (Number(process.env.FEDAPAY_PAYOUT_MAX_XOF) > 0 ? Number(process.env.FEDAPAY_PAYOUT_MAX_XOF) : 1e15); // sans plafond par défaut
 // Modes FedaPay pour le Bénin (docs.fedapay.com, « Méthodes de paiement ») : MTN = mtn_open, Moov = moov, Celtiis = sbin (collecte ET dépôt/payout).
 const BJ_MODES = { mtn: "mtn_open", moov: "moov", celtiis: "sbin" };
 const modeFor = (op) => process.env["FEDAPAY_MODE_" + String(op || "").toUpperCase()] || BJ_MODES[String(op || "").toLowerCase()] || "mobile_money";
