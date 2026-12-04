@@ -36,7 +36,7 @@ async function call(method, path, body) {
 // FedaPay renvoie parfois l'objet seul, parfois sous une clé « v1/payout(s) » : on accepte les deux.
 const first = (d) => { if (!d) return null; if (Array.isArray(d)) return d[0] || null; const w = d["v1/payout"] || d.payout || (Array.isArray(d["v1/payouts"]) ? d["v1/payouts"][0] : d["v1/payouts"]) || (Array.isArray(d.payouts) ? d.payouts[0] : null); return w || d; };
 const mapStatus = (s) => { s = String(s || "").toLowerCase(); return s === "sent" ? "completed" : s === "failed" || s === "canceled" || s === "cancelled" ? "failed" : "pending"; };
-const errText = (d) => String((d && (d.message || (d.errors && JSON.stringify(d.errors)) || d.error)) || "refus").slice(0, 140);
+const errText = (d) => String((d && ((d.message || d.error || "") + (d.errors ? " " + JSON.stringify(d.errors) : ""))) || "refus").trim().slice(0, 300); // message ET détail des champs refusés
 
 // Contrat identique aux autres canaux : {status:'sent'|'refused'|'uncertain'|'unavailable', detail, ref}
 async function payout({ txId, operator, phone, amount }) {
