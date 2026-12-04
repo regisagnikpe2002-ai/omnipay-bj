@@ -4,6 +4,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "check": "node scripts/check-syntax.js",
     "check:providers": "node scripts/check-no-provider-leak.js"
   },
   "dependencies": {
