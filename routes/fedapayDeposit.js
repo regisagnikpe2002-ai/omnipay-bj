@@ -45,7 +45,8 @@ async function settleDeposit(ref) {
       await q`UPDATE transactions SET metadata = coalesce(metadata,'{}'::jsonb) || ${JSON.stringify({ fedapayMismatch: { amount: d.amount, currency: d.currency } })}::jsonb WHERE provider_ref = ${ref} AND provider = 'fedapay'`;
       console.error("FEDAPAY_MISMATCH", ref, d.amount, d.currency); return { status: "pending", alert: true };
     }
-    await creditPending(ref); return { status: "completed" };
+    const cr = await creditPending(ref); if (cr.length) require("../lib/txMessages").depositByRef(ref); // reçu e-mail + SMS (Brevo), sans attendre
+    return { status: "completed" };
   }
   if (d.status === "failed") {
     await q`UPDATE transactions SET status = 'failed', metadata = coalesce(metadata,'{}'::jsonb) || ${JSON.stringify({ fedapayReason: String(d.raw || "declined").slice(0, 40) })}::jsonb WHERE provider_ref = ${ref} AND provider = 'fedapay' AND status = 'pending'`;

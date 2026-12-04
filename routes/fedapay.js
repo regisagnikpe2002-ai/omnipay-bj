@@ -22,12 +22,14 @@ async function settle(row) {
   const q = sql();
   if (s.status === "completed") {
     await q`UPDATE fedapay_payouts SET status = 'sent', updated_at = now() WHERE tx_id = ${row.tx_id}::uuid`;
-    await q`UPDATE transactions SET status = 'completed' WHERE id = ${row.tx_id}::uuid AND type = 'withdrawal' AND status = 'processing'`;
+    const done = await q`UPDATE transactions SET status = 'completed' WHERE id = ${row.tx_id}::uuid AND type = 'withdrawal' AND status = 'processing' RETURNING id`;
+    if (done.length) require("../lib/txMessages").send(row.tx_id, "withdrawal_ok");
     return "completed";
   }
   await q`UPDATE fedapay_payouts SET status = 'failed', detail = ${String(s.reason || s.raw).slice(0, 150)}, updated_at = now() WHERE tx_id = ${row.tx_id}::uuid`;
   const u = await q`UPDATE transactions SET status = 'failed', metadata = coalesce(metadata,'{}'::jsonb) || ${JSON.stringify({ fedapayReason: String(s.reason || s.raw).slice(0, 60) })}::jsonb WHERE id = ${row.tx_id}::uuid AND type = 'withdrawal' AND status = 'processing' RETURNING id`;
   if (u.length && autoRefund()) { try { await require("./walletOps").refundOne(row.tx_id, true, "Mobile Money : transfert échoué (remboursement automatique)"); } catch (e) { console.error("FEDAPAY_AUTOREFUND", e.message); } }
+  if (u.length) require("../lib/txMessages").send(row.tx_id, "withdrawal_failed");
   return "failed";
 }
 async function tick() {

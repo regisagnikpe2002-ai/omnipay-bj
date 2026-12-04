@@ -76,7 +76,7 @@ router.get("/dash", async (req, res) => {
     };
     // Anomalies : écarts solde/journal et dépôts crédités plusieurs fois avec la même référence.
     const gaps = typeof q.query === "function"
-      ? await q.query(`SELECT u.email, w.balance::float AS solde, ${LEDGER}::float AS attendu FROM wallets w JOIN users u ON u.id = w.user_id LEFT JOIN transactions t ON t.wallet_id = w.id GROUP BY u.email, w.balance HAVING abs(w.balance - ${LEDGER}) > 0.5 ORDER BY abs(w.balance - ${LEDGER}) DESC LIMIT 15`)
+      ? await safe(() => q.query(`SELECT u.email, coalesce(u.first_name,'') AS prenom, coalesce(u.last_name,'') AS nom, (SELECT code FROM account_ids a WHERE a.user_id = u.id LIMIT 1) AS om_id, w.balance::float AS solde, ${LEDGER}::float AS attendu, (w.balance - ${LEDGER})::float AS ecart FROM wallets w JOIN users u ON u.id = w.user_id LEFT JOIN transactions t ON t.wallet_id = w.id GROUP BY u.id, u.email, u.first_name, u.last_name, w.balance HAVING abs(w.balance - ${LEDGER}) > 0.5 ORDER BY abs(w.balance - ${LEDGER}) DESC LIMIT 200`), [])
       : [];
     const dup = await q`SELECT provider_ref, count(*)::int AS n FROM transactions WHERE type='deposit' AND status='completed' AND provider_ref IS NOT NULL GROUP BY provider_ref HAVING count(*) > 1 LIMIT 10`;
     const negative = await q`SELECT count(*)::int AS n FROM wallets WHERE balance < 0`;
