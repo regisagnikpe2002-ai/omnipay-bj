@@ -438,6 +438,15 @@ body.lg #hero .lg1{display:none}
         <article style="--a:#dbe8fb;--b:#b2cdf5;--t:#12327a"><b>INTO · Transfert</b><p>Envoyez de l'argent à un autre client OMNIPAY, gratuitement et sans attente.</p></article>
       </div>
     </div>
+    <div class="mr" aria-label="Pourquoi OMNIPAY">
+      <div class="mr-t">Pourquoi OMNIPAY</div>
+      <ul>
+        <li><b>Un seul compte</b><span>MTN, Moov et Celtiis réunis dans une seule application.</span></li>
+        <li><b>Validation sûre</b><span>Chaque opération se confirme sur votre téléphone avec votre code secret.</span></li>
+        <li><b>Reçu à chaque opération</b><span>Reçu professionnel avec cachet OMNIPAY, par SMS et par e-mail.</span></li>
+        <li><b>Un historique clair</b><span>Retrouvez tous vos dépôts, retraits et transferts au même endroit.</span></li>
+      </ul>
+    </div>
     <h1>Connexion</h1><p class="sub">Accédez à votre espace financier.</p>
     <label>Email ou téléphone</label><input id="l_id" autocomplete="username" placeholder="E-mail ou numéro de téléphone">
     <label>Mot de passe</label><input id="l_pw" type="password" autocomplete="current-password">
@@ -5017,6 +5026,10 @@ html:has(body.lg){background:#050d24}
 .uc-r{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;-webkit-overflow-scrolling:touch}
 .uc-r article{flex:0 0 78%;scroll-snap-align:start;background:linear-gradient(160deg,var(--a),var(--b));color:var(--t);border-radius:20px;padding:16px}
 .uc-r b{display:block;font-size:18px;margin-bottom:6px}.uc-r p{margin:0;font-size:14px;line-height:1.45;color:var(--t)}
+.mr{margin:0 0 16px;border:1px solid #1f3566;border-radius:20px;padding:14px;background:rgba(255,255,255,.04)}
+.mr-t{font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:#34e8b0;font-weight:700;margin-bottom:8px;text-align:center}
+.mr ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.mr li{display:flex;flex-direction:column;gap:2px;padding-left:12px;border-left:3px solid #34e8b0}
+.mr li b{font-size:14px;color:#fff}.mr li span{font-size:13px;color:#cfe0ff;line-height:1.4}
 </style>
 <div id="pwa" role="dialog" aria-label="Installer l'application"><img src="/icon-192.png" alt=""><div class="t"><b>Installer OMNIPAY</b><span id="pwa_t">Accès direct depuis votre écran d'accueil, plein écran.</span></div><button class="pri" id="pwa_b" onclick="pwaInstall()">Installer</button><button class="x" onclick="pwaHide(true)" aria-label="Fermer">×</button></div>
 <script>
