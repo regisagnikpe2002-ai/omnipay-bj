@@ -343,6 +343,24 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
 :root[data-theme=light] button{transition:transform .1s ease,box-shadow .15s ease}
 :root[data-theme=light] button:active:not(:disabled){transform:translateY(2px) scale(.97);box-shadow:inset 0 0 0 2px #c9a24a}
 :root[data-theme=light] button:focus-visible{outline:3px solid #12372a;outline-offset:2px}
+
+/* ===== Connexion : logo bleu nuit en fond + partenaires agréés ===== */
+body.lg,html[data-theme=light] body.lg,html[data-theme=dark] body.lg,:root[data-theme=light] body.lg{background:radial-gradient(900px 520px at 50% 18%,#10246a 0,transparent 70%),linear-gradient(180deg,#071332 0,#0a1d4a 60%,#050d24 100%);background-attachment:fixed;color:#f2f6fc;--card:rgba(7,19,50,.78);--card2:#0f2148;--line:#1f3566;--txt:#f2f6fc;--mut:#a9b9d9;--mint:#34e8b0;--mint2:#1fb98a}
+body.lg:before,:root[data-theme=light] body.lg:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(/omnipay-logo.png) center 14%/min(88vw,460px) no-repeat;opacity:.9}
+:root[data-theme=light] body.lg .pri{color:#06231a}
+body.lg #hero{margin-top:150px}
+body.lg #hero .lg1{display:none}
+:root[data-theme=light] #hero .dom,#hero .dom{background:rgba(52,232,176,.10);border-color:rgba(52,232,176,.35);color:#34e8b0}
+:root[data-theme=light] #hero .dom b{color:#fff}
+.ptn{border:1px solid #1f3566;border-radius:20px;padding:16px 14px 12px;margin:0 0 16px;background:rgba(255,255,255,.04);text-align:center}
+.ptn-k{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:#34e8b0;font-weight:700}
+.ptn-t{font-size:20px;font-weight:800;margin:4px 0 2px;color:#fff}.ptn-t em{font-style:normal;color:#34e8b0}
+.ptn-s{font-size:12px;letter-spacing:1.8px;text-transform:uppercase;color:#a9b9d9;margin:8px 0 10px}
+.ptn-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ptn-g figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:5px}
+.ptn-g img{width:100%;max-width:64px;aspect-ratio:1;border-radius:16px;object-fit:cover;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.ptn-g figcaption{font-size:10.5px;color:#cfe0ff;font-weight:600;line-height:1.2}
+.ptn-f{margin-top:10px;font-size:11px;color:#a9b9d9}
 </style>
 <button id="olfab" class="hide" aria-label="OLATOUNDE, assistante OMNIPAY. Touchez pour discuter, glissez pour déplacer."><img src="/olatounde-avatar.svg" alt="OLATOUNDE" onerror="this.style.display='none'"><i class="olon"></i></button><div id="olhint" class="hide">Glissez-moi où vous voulez sur l'écran. Touchez-moi pour discuter.</div>
 <script>
@@ -393,19 +411,23 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
 <div class="wrap">
   <div id="hero"><img class="lg1" src="/omnipay-logo.png" alt="OMNIPAY" style="width:auto;height:60px;background:#071332;padding:10px 14px;border-radius:16px">
     <a class="dom" href="https://www.omnipay-bj.com" rel="noopener">🔒 <span>https://</span><b>www.omnipay-bj.com</b></a>
-    <br><a class="dom" href="/entreprises.html">🏢 Offre pour les entreprises</a>
     <div id="nl" class="hide" style="margin-top:14px"></div></div>
   <div class="brand"><div><img src="/omnipay-logo.png" alt="OMNIPAY" style="height:44px;width:auto;display:block;background:#071332;padding:8px 12px;border-radius:14px"><small style="margin-top:6px">Votre quotidien financier tout-en-un</small></div><button id="thm" class="thm" onclick="toggleTheme()" aria-label="Changer le thème">🌗</button></div>
 
 <div id="wl"><h2>Bienvenue sur <em>OMNIPAY</em></h2><p>Consultez votre solde, envoyez et recevez de l'argent, rechargez et payez en toute simplicité.</p><div class="ft"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span><div><b>Transferts instantanés</b><small>Entre clients OMNIPAY, sans frais cachés</small></div></div><div class="ft"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><div><b>Mobile Money &amp; banque</b><small>MTN, Moov, Celtiis, PI-SPI</small></div></div><div class="ft"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>Sécurité renforcée</b><small>Code PIN, vérification et suivi de vos opérations</small></div></div></div>
   <!-- CONNEXION -->
   <section id="login" class="card">
-    <div class="lgp" id="lgp" role="region" aria-label="Présentation OMNIPAY">
-      <div class="br">OMNI<b>PAY</b></div>
-      <div class="sl on"><span class="kk">Application de paiement</span><h2>Votre argent,<br>partout au <em>Bénin.</em></h2><p>Déposez, retirez et payez avec MTN, Moov et Celtiis.</p><div class="ft"><span>Dépôt</span><span>Retrait</span><span>Paiement</span></div></div>
-      <div class="sl"><span class="kk">Recharges</span><h2>Rechargez<br><em>en un instant.</em></h2><p>Crédit et forfaits MTN, Moov et Celtiis dans la même application.</p><div class="ft"><span>Recharges</span><span>Numéros</span></div></div>
-      <div class="sl"><span class="kk">Pour les commerçants</span><h2>Encaissez vos clients<br><em>en un instant.</em></h2><p>Terminal d'encaissement, codes cash et espace entreprise.</p><div class="ft"><span>Terminal</span><span>Codes cash</span><span>Entreprise</span></div></div>
-      <div class="dt" id="lgp_d"><button type="button" aria-label="Affiche 1" aria-current="true"></button><button type="button" aria-label="Affiche 2"></button><button type="button" aria-label="Affiche 3"></button></div>
+    <div class="ptn" role="region" aria-label="Partenaires agréés OMNIPAY">
+      <div class="ptn-k">OMNIPAY Holding</div>
+      <div class="ptn-t">Paiements <em>IN · OUT · INTO</em></div>
+      <div class="ptn-s">Nos partenaires agréés</div>
+      <div class="ptn-g">
+        <figure><img src="/logos/mtn.png" alt="MTN MoMo" loading="lazy"><figcaption>MTN MoMo</figcaption></figure>
+        <figure><img src="/logos/moov.png" alt="Moov Money" loading="lazy"><figcaption>Moov Money</figcaption></figure>
+        <figure><img src="/logos/celtiis.png" alt="Celtiis Cash" loading="lazy"><figcaption>Celtiis Cash</figcaption></figure>
+        <figure><img src="/logos/pi-spi.png" alt="PI-SPI BCEAO" loading="lazy"><figcaption>PI-SPI BCEAO</figcaption></figure>
+      </div>
+      <div class="ptn-f">Paiements rapides · Transactions sécurisées</div>
     </div>
     <h1>Connexion</h1><p class="sub">Accédez à votre espace financier.</p>
     <label>Email ou téléphone</label><input id="l_id" autocomplete="username" placeholder="E-mail ou numéro de téléphone">
@@ -413,7 +435,6 @@ body.inapp #dash>.pt{order:3;grid-column:1/-1;column-span:all}body.inapp #dash>#
     <button class="lnk" style="float:right;margin:-4px 0 8px" onclick="openFp()">Mot de passe oublié ?</button><button class="pri" onclick="doLogin()">Se connecter</button>
     <div id="l_msg" class="msg"></div>
     <button class="lnk" onclick="show('reg')">Nouveau sur OMNIPAY ? Créer un compte</button>
-    <div class="pt" data-pt style="margin-top:22px"></div>
   </section>
 
   <!-- INSCRIPTION -->
@@ -4979,6 +5000,10 @@ body.inapp #dash.hide,#dash.hide{display:none!important}
 #wal .wtot{position:relative;background:linear-gradient(135deg,#0b1f4d,#1d4ed8);color:#fff;border-radius:16px;padding:16px;margin:10px 0 12px}#wal .wtot small{opacity:.8;display:block}#wal .wtot b{font-size:26px;display:block;margin:6px 0}#wal .wtot span{font-size:12px;opacity:.85}#wal .wtot button{position:absolute;right:12px;top:12px;width:36px;height:36px;margin:0;padding:0;border-radius:10px;background:rgba(255,255,255,.18);color:#fff}
 #wal .wg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}#wal .wop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}#wal .wh{display:flex;align-items:center;gap:8px}#wal .wsm{font-size:12px;line-height:1.5;opacity:.85}#wal .wsm b{font-weight:700}#wal .wh img{height:30px;width:auto;max-width:56px;border-radius:6px;object-fit:contain}#wal .wi{font-size:22px}#wal .wb{display:flex;gap:6px}#wal .wb button{margin:0;padding:8px 6px;font-size:13px;flex:1}
 #wal .tx b{white-space:nowrap;margin-left:8px}#wal .wrx{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}#wal .wrr{display:flex;gap:24px;margin:8px 0}#wal .wrr small{display:block;opacity:.7}#wal .wrr strong{font-size:18px}
+body.lg .card,:root[data-theme=light] body.lg .card{background:rgba(7,19,50,.80)!important;border-color:rgba(120,150,210,.28)!important;color:#f2f6fc}
+body.lg h1,body.lg .card h1{color:#fff!important}
+body.lg input{background:#0f2148!important;color:#fff!important;border-color:#2a4580!important}
+html:has(body.lg){background:#050d24}
 </style>
 <div id="pwa" role="dialog" aria-label="Installer l'application"><img src="/icon-192.png" alt=""><div class="t"><b>Installer OMNIPAY</b><span id="pwa_t">Accès direct depuis votre écran d'accueil, plein écran.</span></div><button class="pri" id="pwa_b" onclick="pwaInstall()">Installer</button><button class="x" onclick="pwaHide(true)" aria-label="Fermer">×</button></div>
 <script>
