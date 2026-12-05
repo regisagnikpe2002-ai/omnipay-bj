@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMNIPAY · Solutions de paiement numérique au Bénin</title>
+<meta name="description" content="OMNIPAY, établissement immatriculé à Abomey-Calavi (Bénin) : solutions fintech et de paiement numérique. Devenez partenaire.">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--v:#6D28D9;--b:#2563EB;--g:linear-gradient(135deg,#6D28D9,#2563EB);--ink:#0f1222;--mut:#5b6075;--line:#e6e8f0;--soft:#f5f6fb}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#fff}
+a{color:inherit}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:14px;min-height:64px}
+.logo{font-weight:800;font-size:22px;letter-spacing:.3px;text-decoration:none;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav a{padding:10px 12px;text-decoration:none;font-weight:600;font-size:14px;color:var(--mut);white-space:nowrap;border-radius:10px}
+nav a:hover{background:var(--soft);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:14px;font-weight:700;font-size:16px;text-decoration:none;border:2px solid transparent;cursor:pointer;font-family:inherit;transition:transform .1s,box-shadow .15s}
+.btn:active{transform:translateY(2px)}
+.btn-p{background:var(--v);color:#fff;box-shadow:0 6px 0 #4c1d95}
+.btn-p:active{box-shadow:0 2px 0 #4c1d95}
+.btn-s{background:#fff;color:var(--v);border-color:var(--v)}
+.hd .btn{min-height:44px;padding:0 16px;font-size:14px;box-shadow:none;white-space:nowrap}
+@media(max-width:760px){nav{display:none}.hd .btn{margin-left:auto}}
+.hero{padding:56px 0 40px;text-align:center}
+.badge{display:inline-block;background:#efe9fe;color:var(--v);font-weight:700;font-size:13px;padding:7px 14px;border-radius:99px}
+h1{font-size:clamp(34px,7vw,58px);line-height:1.08;font-weight:800;margin:18px auto 14px;max-width:820px;letter-spacing:-.02em}
+h1 em{font-style:normal;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:18px;max-width:700px;margin:0 auto 26px}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.proof{margin-top:22px;font-size:13px;color:var(--mut);font-weight:600}
+.rails{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.rails span{border:1px solid var(--line);border-radius:12px;padding:9px 16px;font-weight:700;font-size:14px;background:#fff}
+section{padding:48px 0}
+section.alt{background:var(--soft)}
+h2{font-size:clamp(26px,5vw,36px);line-height:1.15;font-weight:800;letter-spacing:-.01em;margin-bottom:10px}
+.lead{color:var(--mut);max-width:680px;margin-bottom:26px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p{color:var(--mut);font-size:15px}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:12px}
+.note{border:2px solid var(--b);background:#eef4ff;border-radius:20px;padding:22px;color:#12307a}
+.note h2{font-size:22px;color:#12307a}
+.note p{margin:8px 0}
+.legal{background:#f1f2f6;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;margin-top:12px}
+ul.ck{list-style:none;padding:0;display:grid;gap:10px}
+ul.ck li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+ul.ck li:before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;background:#efe9fe;color:var(--v);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+ol.st{list-style:none;padding:0;display:grid;gap:14px;counter-reset:s}
+ol.st li{counter-increment:s;display:flex;gap:14px;align-items:flex-start}
+ol.st li:before{content:counter(s);flex:none;width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+details{border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:#fff;margin-bottom:10px}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+details p{color:var(--mut);margin-top:8px}
+form{display:grid;gap:14px;max-width:640px}
+label{font-weight:600;font-size:14px;display:grid;gap:6px}
+input,select,textarea{font:inherit;min-height:52px;padding:12px 14px;border:2px solid #d6d9e6;border-radius:12px;background:#fff;width:100%}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid #c9b8f7;border-color:var(--v)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.chk input{width:24px;min-height:24px;margin-top:2px;flex:none}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+#fm{font-weight:600;min-height:24px}
+.ok{color:#0a7d3c}.er{color:#c0262d}
+footer{background:#0f1222;color:#cfd3e6;padding:34px 0;font-size:14px}
+footer a{color:#fff}
+.two{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+</style>
+</head>
+<body>
+<header><div class="w hd">
+  <a class="logo" href="#top">OMNIPAY</a>
+  <nav aria-label="Menu principal"><a href="#top">Accueil</a><a href="#solutions">Solutions</a><a href="#partenaires">Partenaires</a><a href="#api">API</a><a href="#contact">Contact</a></nav>
+  <a class="btn btn-p" href="#devenir">Devenir partenaire</a>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="w">
+  <span class="badge">Entreprise béninoise · Abomey-Calavi</span>
+  <h1>Des paiements Mobile Money, <em>simples et sûrs.</em></h1>
+  <p class="sub">OMNIPAY développe des solutions de paiement numérique pour les particuliers, les commerçants et les entreprises du Bénin. Les paiements MTN MoMo, Moov Money et Celtiis Cash sont traités via notre partenaire de paiement FedaPay.</p>
+  <div class="cta"><a class="btn btn-p" href="#devenir">Devenir partenaire</a><a class="btn btn-s" href="/">Ouvrir l'application</a></div>
+  <p class="proof">Établissement immatriculé · RCCM RB/ABC/26 A 142268 · IFU 0202671161075</p>
+  <div class="rails" aria-label="Réseaux pris en charge"><span>MTN MoMo</span><span>Moov Money</span><span>Celtiis Cash</span></div>
+</div></div>
+
+<section class="alt"><div class="w">
+  <div class="note" id="conformite">
+    <h2>Transparence et conformité</h2>
+    <p>OMNIPAY est un établissement immatriculé au Registre du Commerce et du Crédit Mobilier du Bénin. Son activité déclarée est le développement et l'exploitation de solutions fintech et de paiement numérique.</p>
+    <p>OMNIPAY n'est pas une banque. Les paiements Mobile Money sont traités via FedaPay. Le fonctionnement détaillé du service est expliqué aux partenaires qui en font la demande.</p>
+    <div class="legal"><b>RCCM</b> RB/ABC/26 A 142268 · <b>IFU</b> 0202671161075 · <b>Forme</b> Établissement · <b>Siège</b> Îlot 160, Parcelle L, Kpossidja, Abomey-Calavi (Atlantique), Bénin</div>
+  </div>
+</div></section>
+
+<section id="solutions"><div class="w">
+  <h2>Ce que fait OMNIPAY</h2>
+  <p class="lead">Un compte pour déposer, retirer et transférer, avec une confirmation sur le téléphone et un reçu à chaque opération.</p>
+  <div class="grid g3">
+    <div class="card"><div class="ico">1</div><h3>Dépôt Mobile Money</h3><p>Le client choisit son opérateur, saisit son numéro et son montant, puis valide sur son téléphone avec son code secret.</p></div>
+    <div class="card"><div class="ico">2</div><h3>Retrait et transfert</h3><p>Retrait vers un compte Mobile Money et transfert entre clients OMNIPAY, avec historique des opérations.</p></div>
+    <div class="card"><div class="ico">3</div><h3>Reçus</h3><p>Chaque opération donne un reçu avec le cachet OMNIPAY, envoyé par SMS et par e-mail.</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="partenaires"><div class="w">
+  <h2>Travailler avec OMNIPAY</h2>
+  <p class="lead">Nous cherchons des partenaires sérieux, avec des échanges transparents et des documents vérifiables.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Banques et agrégateurs</h3><p>Vous fournissez l'infrastructure d'encaissement ou de paiement. OMNIPAY apporte une application locale et une intégration technique.</p></div>
+    <div class="card"><h3>Commerçants et e-commerces</h3><p>Vous souhaitez accepter le Mobile Money (MTN, Moov, Celtiis) auprès de vos clients. Contactez-nous pour étudier votre besoin.</p></div>
+    <div class="card"><h3>Développeurs et startups</h3><p>Vous voulez intégrer des paiements dans votre application. Parlez-nous de votre projet pour voir ce qui est possible.</p></div>
+  </div>
+  <div style="height:22px"></div>
+  <div class="grid g4">
+    <div class="card"><h3>Entreprise déclarée</h3><p>RCCM et IFU, avec un siège à Abomey-Calavi.</p></div>
+    <div class="card"><h3>Documents sur demande</h3><p>Extrait RCCM, IFU, déclaration d'établissement du Ministère du Travail.</p></div>
+    <div class="card"><h3>Interlocuteur direct</h3><p>Régis Agnikpe, fondateur, joignable par e-mail et téléphone.</p></div>
+    <div class="card"><h3>Sécurité du client</h3><p>OMNIPAY ne demande jamais le code secret Mobile Money.</p></div>
+  </div>
+</div></section>
+
+<section id="api"><div class="w">
+  <h2>Ce qu'OMNIPAY ne fait pas</h2>
+  <ul class="ck" style="margin-bottom:34px">
+    <li>OMNIPAY n'est pas une banque.</li>
+    <li>OMNIPAY ne demande jamais le code secret Mobile Money d'un client.</li>
+  </ul>
+  <h2>Comment ça marche</h2>
+  <ol class="st" style="margin-top:14px">
+    <li><div><b>Contactez-nous</b><br><span style="color:var(--mut)">Remplissez le formulaire ci-dessous en décrivant votre besoin.</span></div></li>
+    <li><div><b>Échange et vérification</b><br><span style="color:var(--mut)">Nous vous répondons et vous remettons les documents de l'entreprise.</span></div></li>
+    <li><div><b>Mise en place</b><br><span style="color:var(--mut)">Si le besoin est confirmé, nous définissons ensemble l'intégration. L'API pour développeurs n'est pas ouverte au public : elle se discute au cas par cas.</span></div></li>
+  </ol>
+</div></section>
+
+<section class="alt"><div class="w">
+  <h2>Questions fréquentes</h2>
+  <div style="margin-top:16px">
+    <details><summary>OMNIPAY est-il une banque ?</summary><p>Non. OMNIPAY est un établissement qui développe et exploite des solutions de paiement numérique. Les paiements Mobile Money passent par notre partenaire FedaPay.</p></details>
+    <details><summary>Quels moyens de paiement sont pris en charge ?</summary><p>MTN MoMo, Moov Money et Celtiis Cash.</p></details>
+    <details><summary>Comment devenir partenaire ?</summary><p>Remplissez le formulaire de cette page ou écrivez-nous directement. Nous répondons sous 24 h ouvrées.</p></details>
+    <details><summary>Quels documents pouvez-vous fournir ?</summary><p>Extrait RCCM, numéro IFU et déclaration d'établissement du Ministère du Travail, sur demande.</p></details>
+  </div>
+</div></section>
+
+<section id="devenir"><div class="w">
+  <h2>Devenir partenaire</h2>
+  <p class="lead">Décrivez votre besoin. Réponse sous 24 h ouvrées par e-mail ou WhatsApp.</p>
+  <form id="pf" novalidate>
+    <label>Type de partenaire<select name="type" required><option value="">Choisir…</option><option>Banque</option><option>Agrégateur</option><option>Commerçant</option><option>Développeur</option><option>Autre</option></select></label>
+    <label>Nom complet<input name="nom" autocomplete="name" required maxlength="100"></label>
+    <label>Nom de l'entreprise<input name="entreprise" autocomplete="organization" required maxlength="120"></label>
+    <label>Téléphone WhatsApp<input name="tel" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30"></label>
+    <label>E-mail<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+    <label>Ville / Pays<input name="ville" required maxlength="100"></label>
+    <label>Décrivez votre besoin<textarea name="message" required maxlength="1500"></textarea></label>
+    <div class="hp" aria-hidden="true"><label>Site web<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label class="chk"><input type="checkbox" name="consent" required><span>J'accepte d'être recontacté par OMNIPAY.</span></label>
+    <button class="btn btn-p" type="submit" id="pb">Envoyer ma demande de partenariat</button>
+    <div id="fm" role="status" aria-live="polite"></div>
+  </form>
+</div></section>
+
+<section class="alt" id="contact"><div class="w">
+  <h2>Vous préférez parler directement ?</h2>
+  <div class="two" style="margin-top:14px">
+    <div class="card"><h3>Régis Agnikpe</h3><p>Fondateur d'OMNIPAY</p><p style="margin-top:10px"><b>E-mail</b> : <a href="mailto:regisagnikpe2002@gmail.com">regisagnikpe2002@gmail.com</a><br><b>Téléphone / WhatsApp</b> : <a href="tel:+2290191467283">+229 0191467283</a></p></div>
+    <div class="card"><h3>Adresse</h3><p>Îlot 160, Parcelle L, Kpossidja<br>Abomey-Calavi (Atlantique), Bénin</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="w">
+  <p><b style="color:#fff">OMNIPAY</b> · Îlot 160, Parcelle L, Kpossidja, Abomey-Calavi, Bénin</p>
+  <p>E-mail : <a href="mailto:regisagnikpe2002@gmail.com">regisagnikpe2002@gmail.com</a> · Tél : +229 0191467283</p>
+  <p>RCCM RB/ABC/26 A 142268 · IFU 0202671161075</p>
+  <p style="margin-top:8px">© 2026 OMNIPAY. Tous droits réservés.</p>
+</div></footer>
+
+<script>
+(function(){
+  var f=document.getElementById('pf'),m=document.getElementById('fm'),b=document.getElementById('pb');
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var d={};new FormData(f).forEach(function(v,k){d[k]=v});
+    d.consent=f.consent.checked;
+    m.className='';m.textContent='';
+    if(!d.type||!d.nom||!d.entreprise||!d.tel||!d.email||!d.ville||!d.message||!d.consent){m.className='er';m.textContent='Veuillez remplir tous les champs et cocher la case.';return}
+    b.disabled=true;b.textContent='Envoi…';
+    fetch('/api/partner-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+      .then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{r:r,j:j}})})
+      .then(function(x){
+        if(x.r.ok&&x.j.ok){m.className='ok';m.textContent='Merci. Votre demande est envoyée : réponse sous 24 h ouvrées.';f.reset()}
+        else{m.className='er';m.textContent=x.j.error||'Envoi impossible. Écrivez-nous par e-mail.'}
+      })
+      .catch(function(){m.className='er';m.textContent='Connexion impossible. Écrivez-nous par e-mail.'})
+      .then(function(){b.disabled=false;b.textContent='Envoyer ma demande de partenariat'});
+  });
+})();
+</script>
+</body>
+</html>

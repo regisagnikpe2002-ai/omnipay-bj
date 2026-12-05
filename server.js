@@ -74,6 +74,7 @@ app.use("/auth/login", limiter(100, "Trop de tentatives de connexion. Réessayez
 app.use("/auth/register", limiter(60, "Trop de tentatives d'inscription. Réessayez dans quelques minutes."));
 app.use("/api/id/lookup", limiter(120, "Trop de recherches. Réessayez dans quelques minutes."));
 app.use("/api/email-otp/request", limiter(30, "Trop de demandes de code. Réessayez dans quelques minutes."));
+app.use("/api/partner-lead", limiter(10, "Trop de demandes. Réessayez dans quelques minutes."));
 
 // =========================
 // Fichiers statiques (dossier public/)
@@ -84,6 +85,7 @@ app.get("/sw.js", (req, res) => { res.set("Cache-Control", "no-cache"); res.set(
 app.get(["/dashboard", "/dashboard.html", "/dashboard-v2.html", "/dashboard-v3.html"], (req, res) => res.redirect(302, "/"));
 app.use(express.static(path.join(__dirname, "public"), { setHeaders: (res, f) => { if (/\.(html|js|css|json)$/i.test(f)) res.set("Cache-Control", "no-cache"); } }));   // toujours la dernière version
 
+app.get(["/partenaires", "/partenaire"], (req, res) => { res.set("Cache-Control", "no-cache"); res.sendFile(path.join(__dirname, "public", "partenaires.html")); });
 app.get("/", (req, res) => {
   res.set("Cache-Control", "no-cache");
   res.sendFile(path.join(__dirname, "public", "index.html"));
@@ -167,6 +169,7 @@ mount("/api/treasury-accounts", "./routes/treasuryAccounts", "Trésoreries exter
 mount("/api/omnicash", "./routes/omnicash", "OMNICASH (agents)");
 mount("/api/momo", "./routes/momo", "MTN MoMo (dépôts et suivi des retraits)");
 mount("/api/channels", "./routes/channels", "Canaux entrants indépendants (PI-SPI, Mobile Money)");
+mount("/api/partner-lead", "./routes/partnerLead", "Formulaire partenaire");
 mount("/api/pispi", "./routes/pispiBridge", "Brancheur PI-SPI (crédit automatique plafonné)");
 mount("/api/activity", "./routes/activity", "Clients et activité (admin, lecture seule)");
 mount("/api/vn", "./routes/virtualNumbers", "Numéros virtuels (SMS)");
