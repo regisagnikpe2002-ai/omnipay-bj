@@ -217,7 +217,7 @@ router.post("/payouts", requireAuth, async (req, res) => {
   catch (e) { console.error("PF_PSESS", e.message); res.status(500).json({ error: "Erreur." }); }
 });
 router.get("/payouts", requireAuth, async (req, res) => {
-  try { await ensure(); const r = await sql()`SELECT * FROM pf_payouts WHERE merchant_id = ${req.user.userId}::uuid ORDER BY created_at DESC LIMIT 50`; res.json({ payouts: r.map(pubP) }); }
+  try { await ensure(); const r = await sql()`SELECT * FROM pf_payouts WHERE merchant_id = ${req.user.userId}::uuid ORDER BY created_at DESC LIMIT 50`; res.json({ payouts: r.map((x) => ({ ...pubP(x), phone: x.phone })) }); }
   catch (e) { console.error("PF_PLIST", e.message); res.status(500).json({ error: "Erreur." }); }
 });
 router.get("/stats", requireAuth, async (req, res) => {
