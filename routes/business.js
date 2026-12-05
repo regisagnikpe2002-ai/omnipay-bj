@@ -335,3 +335,4 @@ router.delete("/employees/:id", requireAuth, async (req, res) => {
 module.exports = router;
 module.exports._safeUrl = safeUrl;
 module.exports.notifyCollect = notifyCollect;
+module.exports._deliver = deliver;

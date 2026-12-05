@@ -74,6 +74,7 @@ app.use("/auth/login", limiter(100, "Trop de tentatives de connexion. Réessayez
 app.use("/auth/register", limiter(60, "Trop de tentatives d'inscription. Réessayez dans quelques minutes."));
 app.use("/api/id/lookup", limiter(120, "Trop de recherches. Réessayez dans quelques minutes."));
 app.use("/api/email-otp/request", limiter(30, "Trop de demandes de code. Réessayez dans quelques minutes."));
+app.use("/api/platform", limiter(120, "Trop de requêtes."));
 app.use("/api/partner-lead", limiter(10, "Trop de demandes. Réessayez dans quelques minutes."));
 
 // =========================
@@ -83,13 +84,17 @@ app.use("/api/partner-lead", limiter(10, "Trop de demandes. Réessayez dans quel
 app.get("/sw.js", (req, res) => { res.set("Cache-Control", "no-cache"); res.set("Service-Worker-Allowed", "/"); res.type("application/javascript"); res.sendFile(path.join(__dirname, "public", "sw.js")); });
 // Anciens tableaux de bord : un seul affichage, l'application principale.
 app.get(["/dashboard", "/dashboard.html", "/dashboard-v2.html", "/dashboard-v3.html"], (req, res) => res.redirect(302, "/"));
-app.use(express.static(path.join(__dirname, "public"), { setHeaders: (res, f) => { if (/\.(html|js|css|json)$/i.test(f)) res.set("Cache-Control", "no-cache"); } }));   // toujours la dernière version
+app.use(express.static(path.join(__dirname, "public"), { index: false, setHeaders: (res, f) => { if (/\.(html|js|css|json)$/i.test(f)) res.set("Cache-Control", "no-cache"); } }));   // toujours la dernière version
 
 app.get(["/partenaires", "/partenaire"], (req, res) => { res.set("Cache-Control", "no-cache"); res.sendFile(path.join(__dirname, "public", "partenaires.html")); });
+// Racine = plateforme développeur. L'application grand public reste servie (non promue) sur /app, et sur / pour les liens de paiement (?bp=) et la PWA installée.
 app.get("/", (req, res) => {
   res.set("Cache-Control", "no-cache");
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  const appUse = req.query.bp || req.query.source === "pwa" || req.query.app !== undefined;
+  res.sendFile(path.join(__dirname, "public", appUse ? "index.html" : "developers.html"));
 });
+app.get("/app", (req, res) => { res.set("Cache-Control", "no-cache"); res.sendFile(path.join(__dirname, "public", "index.html")); });
+app.get(["/docs", "/documentation"], (req, res) => { res.set("Cache-Control", "no-cache"); res.sendFile(path.join(__dirname, "public", "docs.html")); });
 
 
 
@@ -169,6 +174,7 @@ mount("/api/treasury-accounts", "./routes/treasuryAccounts", "Trésoreries exter
 mount("/api/omnicash", "./routes/omnicash", "OMNICASH (agents)");
 mount("/api/momo", "./routes/momo", "MTN MoMo (dépôts et suivi des retraits)");
 mount("/api/channels", "./routes/channels", "Canaux entrants indépendants (PI-SPI, Mobile Money)");
+mount("/api/platform", "./routes/platform", "Plateforme développeur");
 mount("/api/partner-lead", "./routes/partnerLead", "Formulaire partenaire");
 mount("/api/pispi", "./routes/pispiBridge", "Brancheur PI-SPI (crédit automatique plafonné)");
 mount("/api/activity", "./routes/activity", "Clients et activité (admin, lecture seule)");

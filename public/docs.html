@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documentation API — OMNIPAY</title>
+<link rel="icon" href="/icon-96.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--g:#12372a;--gold:#e8c068;--bg:#fbfaf6;--ink:#17221d;--mut:#55605a;--line:#e3dfd2}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.top{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:0 20px;height:58px;display:flex;align-items:center;gap:16px;z-index:3}.top a{text-decoration:none;color:var(--g);font-weight:700}.top .l{font-family:Fraunces,serif;font-size:20px}
+.wrap{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:220px 1fr;gap:36px;padding:28px 20px}
+aside{position:sticky;top:78px;align-self:start;font-size:14px}aside a{display:block;padding:6px 0;color:var(--mut);text-decoration:none;font-weight:600}aside a:hover{color:var(--g)}
+h1{font-family:Fraunces,serif;color:var(--g);margin:0 0 8px}h2{font-family:Fraunces,serif;color:var(--g);margin:42px 0 8px;padding-top:6px;border-top:1px solid var(--line)}h3{margin:22px 0 6px}
+code{font-family:'JetBrains Mono',monospace;font-size:.88em;background:#efece0;padding:1px 6px;border-radius:6px}
+pre{background:#0d1f18;color:#d9efe3;padding:16px;border-radius:14px;overflow:auto;font:13px/1.6 'JetBrains Mono',monospace}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#f4f1e6}
+.note{background:#fff7e0;border:1px solid #ecd48d;border-radius:12px;padding:12px 14px;font-size:14px}
+.m{display:inline-block;background:var(--g);color:var(--gold);font-weight:700;font-size:12px;padding:2px 8px;border-radius:6px;margin-right:6px}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}aside{display:none}}
+</style></head><body>
+<div class="top"><a class="l" href="/">OMNIPAY</a><span style="color:var(--mut)">Documentation</span></div>
+<div class="wrap"><aside><a href="#intro">Introduction</a><a href="#auth">Authentification</a><a href="#connect">Connecter FedaPay</a><a href="#create">Créer un paiement</a><a href="#get">Consulter un paiement</a><a href="#sandbox">Sandbox</a><a href="#webhooks">Webhooks</a><a href="#errors">Erreurs</a></aside>
+<main>
+<h1 id="intro">API OMNIPAY</h1>
+<p>Encaissez en Mobile Money (MTN, Moov, Celtiis) au Bénin. Les paiements passent par <strong>votre compte FedaPay</strong> : l'argent du client arrive chez vous. OMNIPAY crée la transaction, suit son statut et vous prévient ; il ne crédite aucun solde OMNIPAY pour ces paiements.</p>
+<p>URL de base : <code>https://www.omnipay-bj.com/api/platform</code> · Montants en FCFA (XOF), entiers.</p>
+
+<h2 id="auth">Authentification</h2>
+<p>Créez une clé dans l'application (Business → Clés API). Envoyez-la dans l'en-tête :</p>
+<pre><code>Authorization: Bearer omp_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code></pre>
+<table><tr><th>Préfixe</th><th>Usage</th></tr><tr><td><code>omp_test_</code></td><td>Sandbox : aucun argent, aucun appel FedaPay.</td></tr><tr><td><code>omp_live_</code></td><td>Réel : exige un compte FedaPay connecté.</td></tr></table>
+<p class="note">Gardez vos clés côté serveur. Ne les mettez jamais dans une application mobile ou une page web publique.</p>
+
+<h2 id="connect">Connecter votre compte FedaPay</h2>
+<p>Depuis le tableau de bord (session connectée), enregistrez votre clé secrète FedaPay (<code>sk_live_…</code> ou <code>sk_sandbox_…</code>). OMNIPAY la vérifie auprès de FedaPay puis la stocke <strong>chiffrée</strong> ; elle n'est jamais renvoyée.</p>
+<p><span class="m">POST</span><code>/connection</code> &nbsp;<code>{ "secretKey": "sk_live_…", "env": "live" }</code><br><span class="m">GET</span><code>/connection</code> &nbsp;état (env, 4 derniers caractères, URL de webhook FedaPay)<br><span class="m">DELETE</span><code>/connection</code> &nbsp;déconnecter</p>
+<p>Dans votre compte FedaPay, ajoutez l'URL de webhook retournée par <code>GET /connection</code> : OMNIPAY relit alors la transaction chez FedaPay dès qu'elle change (le contenu reçu n'est jamais cru tel quel).</p>
+
+<h2 id="create">Créer un paiement</h2>
+<p><span class="m">POST</span><code>/v1/charges</code></p>
+<table><tr><th>Champ</th><th>Type</th><th>Description</th></tr>
+<tr><td><code>amount</code></td><td>entier</td><td>Obligatoire. 100 à 1 000 000 FCFA.</td></tr>
+<tr><td><code>description</code></td><td>texte</td><td>Libellé (120 car. max).</td></tr>
+<tr><td><code>reference</code></td><td>texte</td><td>Votre référence unique. Rejouer la même requête renvoie le même paiement (idempotence).</td></tr>
+<tr><td><code>customer.phone</code></td><td>texte</td><td>Optionnel : numéro béninois du client.</td></tr>
+<tr><td><code>returnUrl</code></td><td>URL</td><td>Optionnel : retour après paiement.</td></tr></table>
+<pre><code>curl -X POST https://www.omnipay-bj.com/api/platform/v1/charges \
+  -H "Authorization: Bearer omp_live_…" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":5000,"description":"Commande #1042","reference":"cmd-1042"}'
+
+{ "charge": {
+    "id": "6b1c…", "mode": "live", "amount": 5000, "currency": "XOF",
+    "status": "pending", "reference": "cmd-1042",
+    "paymentUrl": "https://process.fedapay.com/…" } }</code></pre>
+<p>Envoyez <code>paymentUrl</code> à votre client : il règle sur la page FedaPay et l'argent arrive sur votre compte FedaPay.</p>
+
+<h2 id="get">Consulter un paiement</h2>
+<p><span class="m">GET</span><code>/v1/charges/:id</code> — statut : <code>pending</code>, <code>paid</code> ou <code>failed</code>. En mode réel, l'état est relu chez FedaPay.</p>
+
+<h2 id="sandbox">Sandbox</h2>
+<p>Avec une clé <code>omp_test_</code>, créez un paiement puis simulez son issue :</p>
+<p><span class="m">POST</span><code>/v1/charges/:id/simulate</code> &nbsp;<code>{ "outcome": "paid" }</code> ou <code>"failed"</code></p>
+<p>Votre webhook est déclenché comme en réel : vous pouvez tester toute votre intégration sans argent.</p>
+
+<h2 id="webhooks">Webhooks</h2>
+<p>Définissez votre URL (https) dans Business → Réglages. Événements : <code>charge.paid</code>, <code>charge.failed</code>. Chaque envoi contient l'en-tête :</p>
+<pre><code>OMNIPAY-Signature: t=1733400000,v1=3f9a…</code></pre>
+<p>Calculez <code>HMAC_SHA256(secret, t + "." + corps_brut)</code> en hexadécimal et comparez à <code>v1</code> ; rejetez si <code>t</code> a plus de 5 minutes.</p>
+<pre><code>const crypto = require("crypto");
+function verify(rawBody, header, secret) {
+  const p = Object.fromEntries(header.split(",").map(s =&gt; s.split("=")));
+  const exp = crypto.createHmac("sha256", secret).update(p.t + "." + rawBody).digest("hex");
+  const ok = crypto.timingSafeEqual(Buffer.from(exp), Buffer.from(p.v1));
+  return ok &amp;&amp; Math.abs(Date.now()/1000 - Number(p.t)) &lt; 300;
+}</code></pre>
+<p>Répondez en 2xx. En cas d'échec, OMNIPAY réessaie 3 fois.</p>
+
+<h2 id="errors">Erreurs</h2>
+<table><tr><th>HTTP</th><th>Sens</th></tr><tr><td>400</td><td>Requête invalide (champ manquant, montant hors limites).</td></tr><tr><td>401</td><td>Clé absente, invalide ou révoquée.</td></tr><tr><td>403</td><td>Action non permise avec ce type de clé.</td></tr><tr><td>404</td><td>Paiement introuvable.</td></tr><tr><td>409</td><td>Compte FedaPay non connecté, ou paiement déjà conclu.</td></tr><tr><td>502</td><td>FedaPay a refusé ou est injoignable (message inclus).</td></tr></table>
+<p style="color:var(--mut);margin-top:30px;font-size:14px">Besoin d'aide ? regisagnikpe2002@gmail.com</p>
+</main></div></body></html>
