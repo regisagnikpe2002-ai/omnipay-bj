@@ -33,7 +33,7 @@ app.use(cors());
 app.get("/api/mode", (req, res) => res.json({ mode: require("./lib/appMode").isDemo() ? "demo" : "live" }));
 
 // OMNIGIFT : la photo de la carte (compressée) dépasse la limite JSON par défaut ; limite relevée pour cette seule route.
-app.use("/api/omnigift/sell", express.json({ limit: "1mb" }));
+// DEPLACE-OMNISHOP: app.use("/api/omnigift/sell", express.json({ limit: "1mb" }));
 // rawBody conservé : nécessaire à la vérification des webhooks (Binance Pay, PayDunya).
 app.use(
   express.json({
@@ -150,7 +150,7 @@ mount("/api/manual", "./routes/manualPayments", "Paiements manuels");
 mount("/api/email-otp", "./routes/emailOtp", "OTP e-mail");
 mount("/api/email-diag", "./routes/emailDiag", "Diagnostic e-mail (admin)");
 mount("/api/fund", "./routes/fundManager", "Gestionnaire de fonds et risque (admin)");
-mount("/api/markets", "./routes/markets", "Marchés crypto (lecture seule)");
+// DEPLACE-OMNISHOP: mount("/api/markets", "./routes/markets", "Marchés crypto (lecture seule)");
 mount("/api/challenges", "./routes/challenges", "Défis clients");
 mount("/api/goals", "./routes/goals", "Objectif du mois (admin)");
 mount("/api/orders", "./routes/orders", "Ordres de paiement (IA rédige, marchands exécutent)");
@@ -160,8 +160,8 @@ mount("/api/schema-inspect", "./routes/schemaInspect", "Inspection schéma READ-
 mount("/api/services", "./routes/servicesCatalog", "Catalogue des services (lecture seule)");
 mount("/api/compliance", "./routes/compliance", "Conformité");
 mount("/api", "./routes/accountIds", "Identifiants et reçus");
-mount("/api/coingate", "./routes/coingate", "CoinGate");
-mount("/api/binance-pay", "./routes/binancePay", "Binance Pay");
+// DEPLACE-OMNISHOP: mount("/api/coingate", "./routes/coingate", "CoinGate");
+// DEPLACE-OMNISHOP: mount("/api/binance-pay", "./routes/binancePay", "Binance Pay");
 mount("/api/treasury", "./routes/treasury", "Trésorerie (PI-SPI + MetaMask)");
 mount("/api/treasury-accounts", "./routes/treasuryAccounts", "Trésoreries externes OMNIPAY");
 mount("/api/omnicash", "./routes/omnicash", "OMNICASH (agents)");
@@ -170,28 +170,28 @@ mount("/api/channels", "./routes/channels", "Canaux entrants indépendants (PI-S
 mount("/api/pispi", "./routes/pispiBridge", "Brancheur PI-SPI (crédit automatique plafonné)");
 mount("/api/activity", "./routes/activity", "Clients et activité (admin, lecture seule)");
 mount("/api/vn", "./routes/virtualNumbers", "Numéros virtuels (SMS)");
-mount("/api/exchange", "./routes/exchange", "OMNICHANGE (portefeuille crypto)");
-mount("/api/cryptowallets", "./routes/cryptoWallets", "OMNIWALLET : 10 adresses crypto par client");
+// DEPLACE-OMNISHOP: mount("/api/exchange", "./routes/exchange", "OMNICHANGE (portefeuille crypto)");
+// DEPLACE-OMNISHOP: mount("/api/cryptowallets", "./routes/cryptoWallets", "OMNIWALLET : 10 adresses crypto par client");
 mount("/api/cards", "./routes/cards", "Cartes virtuelles OMNIPAY");
 mount("/api/recon", "./routes/reconcile", "Réconciliation (fonds suspendus)");
 mount("/api/daily", "./routes/daily", "Du jour (cartes quotidiennes)");
 mount("/api/omnitrade", "./routes/omnitrade", "OMNITRADE (bourse des produits locaux)");
 mount("/api/keys", "./routes/keysStatus", "État des clés API (admin)");
 mount("/api/pawapay", "./routes/pawapay", "PawaPay (Mobile Money MTN et Moov)");
-mount("/api/p2p", "./routes/p2p", "Binance P2P (lecture)");
+// DEPLACE-OMNISHOP: mount("/api/p2p", "./routes/p2p", "Binance P2P (lecture)");
 mount("/api/cashin", "./routes/feexpayCashin", "Encaissement mobile (adresse neutre, le prestataire reste invisible)");
 mount("/api/feexpay", "./routes/feexpayHook", "Webhooks prestataire (signature vérifiée, statut relu avant tout crédit)");
-mount("/api/omnigift", "./routes/omnigift", "OMNIGIFT (cartes cadeaux)");
+// DEPLACE-OMNISHOP: mount("/api/omnigift", "./routes/omnigift", "OMNIGIFT (cartes cadeaux)");
 mount("/api/olatounde", "./routes/olatounde", "OLATOUNDE (assistante client)");
-mount("/api/p2pdesk", "./routes/p2pdesk", "Bureau P2P (garde-fou libération)");
+// DEPLACE-OMNISHOP: mount("/api/p2pdesk", "./routes/p2pdesk", "Bureau P2P (garde-fou libération)");
 mount("/api/linked", "./routes/linkedAccounts", "Comptes reliés (retraits vers vos comptes)");
 mount("/api/cashdesk", "./routes/cashdesk", "Bureau Cash OMNIXPAY (retraits espèces sous séquestre)");
 mount("/api/automove", "./routes/autoMove", "Automatisation des mouvements (paie, relance, fonds)");
 mount("/api/guestpay", "./routes/guestPay", "Paiement invité par Mobile Money (sans compte)");
 mount("/api/cashiers", "./routes/cashiers", "Caissiers (encaisser pour un commerce, sans voir le solde)");
 mount("/api/pay", "./routes/payRequests", "Demandes de paiement par QR/lien (usage unique, expiration)");
-mount("/api/web3", "./routes/web3", "Web3");
-mount("/api", "./routes/binance", "Binance");
+// DEPLACE-OMNISHOP: mount("/api/web3", "./routes/web3", "Web3");
+// DEPLACE-OMNISHOP: mount("/api", "./routes/binance", "Binance");
 
 // =========================
 // Erreurs
