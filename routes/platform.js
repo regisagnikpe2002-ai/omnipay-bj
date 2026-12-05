@@ -28,6 +28,9 @@ async function ensure() {
   await q`CREATE TABLE IF NOT EXISTS pf_connections (user_id uuid PRIMARY KEY, secret_enc text NOT NULL, env varchar(8) NOT NULL, last4 varchar(4) NOT NULL, hook_token varchar(40) NOT NULL UNIQUE, created_at timestamptz NOT NULL DEFAULT now())`;
   await q`CREATE TABLE IF NOT EXISTS pf_charges (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), merchant_id uuid NOT NULL, mode varchar(4) NOT NULL, amount integer NOT NULL, description varchar(120), reference varchar(60),
     status varchar(10) NOT NULL DEFAULT 'pending', fedapay_id varchar(30), payment_url text, created_at timestamptz NOT NULL DEFAULT now(), paid_at timestamptz)`;
+  await q`CREATE TABLE IF NOT EXISTS pf_payouts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), merchant_id uuid NOT NULL, mode varchar(4) NOT NULL, amount integer NOT NULL, operator varchar(10) NOT NULL, phone varchar(20) NOT NULL,
+    reference varchar(60) NOT NULL, description varchar(120), status varchar(10) NOT NULL DEFAULT 'creating', fedapay_id varchar(30), detail varchar(160), created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`;
+  await q`CREATE UNIQUE INDEX IF NOT EXISTS pf_pay_ref ON pf_payouts (merchant_id, mode, reference)`;
   await q`CREATE UNIQUE INDEX IF NOT EXISTS pf_ref ON pf_charges (merchant_id, mode, reference) WHERE reference IS NOT NULL`;
   ready = true;
 }
@@ -139,6 +142,53 @@ router.post("/v1/charges/:id/simulate", keyAuth, async (req, res) => {
     if (!u.length) return res.status(409).json({ error: "Paiement introuvable ou déjà conclu." });
     fire(req.biz.uid, st === "paid" ? "charge.paid" : "charge.failed", u[0]); res.json({ charge: pub(u[0]) }); }
   catch (e) { console.error("PF_SIM", e.message); res.status(500).json({ error: "Erreur." }); }
+});
+// ---------- Envoi d'argent (payout) : depuis le compte FedaPay du marchand, jamais depuis un solde OMNIPAY ----------
+// Clé réelle uniquement, référence obligatoire et unique (anti double paiement), plafond PF_PAYOUT_MAX (défaut 100000 F). Une création incertaine n'est JAMAIS rejouée.
+const pubP = (p) => ({ id: p.id, mode: p.mode, amount: p.amount, currency: "XOF", operator: p.operator, reference: p.reference, status: p.status, detail: p.detail, createdAt: p.created_at });
+const pMap = (s) => { s = String(s || "").toLowerCase(); return s === "sent" ? "sent" : ["failed", "canceled", "cancelled"].includes(s) ? "failed" : "pending"; };
+async function refreshP(p) {
+  if (p.mode !== "live" || !["pending", "started"].includes(p.status) || !p.fedapay_id) return p;
+  const k = await conn(p.merchant_id); if (!k) return p;
+  const r = await fp(k.env, dec(k.secret_enc), "GET", "/payouts/" + encodeURIComponent(p.fedapay_id)); if (r.status >= 300) return p;
+  const o = one(r.data, "payout") || (r.data && Array.isArray(r.data["v1/payouts"]) ? r.data["v1/payouts"][0] : null) || {}, st = pMap(o.status); if (st === "pending") return p;
+  const u = await sql()`UPDATE pf_payouts SET status = ${st}, updated_at = now() WHERE id = ${p.id}::uuid AND status IN ('pending','started') RETURNING *`;
+  if (u.length) { fireP(p.merchant_id, st === "sent" ? "payout.sent" : "payout.failed", u[0]); return u[0]; } return p;
+}
+async function fireP(merchantId, event, p) {
+  try { const [pr] = await sql()`SELECT webhook_url, webhook_secret FROM biz_profile WHERE user_id = ${merchantId}::uuid`; if (!pr || !pr.webhook_url || !pr.webhook_secret) return;
+    const deliver = require("./business")._deliver; for (let n = 1; n <= 3; n++) { const st = await deliver(pr.webhook_url, pr.webhook_secret, event, pubP(p)); if (st === "ok" || String(st).startsWith("refusé")) break; await new Promise((r) => setTimeout(r, n === 1 ? 5000 : 30000)); } }
+  catch (e) { console.error("PF_PHOOK", e.message); }
+}
+router.post("/v1/payouts", keyAuth, async (req, res) => {
+  try { const b = req.body || {}, amount = Math.floor(Number(b.amount)), op = String(b.operator || "").toLowerCase(), ph = String(b.phone || "").replace(/\D/g, "").replace(/^(00)?229/, ""), ref = clean(b.reference, 60), desc = clean(b.description, 120) || null, q = sql();
+    const max = Number(process.env.PF_PAYOUT_MAX) > 0 ? Number(process.env.PF_PAYOUT_MAX) : 100000;
+    if (!ref) return res.status(400).json({ error: "reference obligatoire (unique) : elle empêche les doubles paiements." });
+    if (!Number.isFinite(amount) || amount < 100 || amount > max) return res.status(400).json({ error: `amount : entier entre 100 et ${max} FCFA.` });
+    if (!["mtn", "moov", "celtiis"].includes(op)) return res.status(400).json({ error: "operator : mtn, moov ou celtiis." });
+    if (ph.length < 8 || ph.length > 12) return res.status(400).json({ error: "phone invalide." });
+    const ex = await q`SELECT * FROM pf_payouts WHERE merchant_id = ${req.biz.uid}::uuid AND mode = ${req.biz.mode} AND reference = ${ref}`; if (ex.length) return res.status(200).json({ payout: pubP(await refreshP(ex[0])) });
+    if (req.biz.mode === "test") { const r = await q`INSERT INTO pf_payouts (merchant_id, mode, amount, operator, phone, reference, description, status) VALUES (${req.biz.uid}::uuid, 'test', ${amount}, ${op}, ${ph}, ${ref}, ${desc}, 'sent') RETURNING *`;
+      return res.status(201).json({ payout: pubP(r[0]), note: "Mode test : aucun argent envoyé." }); }
+    const k = await conn(req.biz.uid); if (!k) return res.status(409).json({ error: "Connectez d'abord votre compte FedaPay." });
+    const ins = await q`INSERT INTO pf_payouts (merchant_id, mode, amount, operator, phone, reference, description) VALUES (${req.biz.uid}::uuid, 'live', ${amount}, ${op}, ${ph}, ${ref}, ${desc}) ON CONFLICT DO NOTHING RETURNING *`;
+    if (!ins.length) return res.status(409).json({ error: "Cette référence est déjà en cours de traitement." });
+    const row = ins[0], secret = dec(k.secret_enc), setS = async (st, d, fid) => (await q`UPDATE pf_payouts SET status = ${st}, detail = ${d}, fedapay_id = COALESCE(${fid || null}, fedapay_id), updated_at = now() WHERE id = ${row.id}::uuid RETURNING *`)[0];
+    let c; try { c = await fp(k.env, secret, "POST", "/payouts", { amount, currency: { iso: "XOF" }, mode: require("../providers/fedapay").modeFor(op), merchant_reference: row.id, description: desc || "Paiement",
+      customer: { firstname: "Bénéficiaire", lastname: "-", phone_number: { number: ph, country: "bj" } } }); } catch (e) { return res.status(202).json({ payout: pubP(await setS("unknown", "création incertaine : vérifiez chez FedaPay, aucun renvoi automatique")) }); }
+    if (c.status >= 400 && c.status < 500) return res.status(502).json({ payout: pubP(await setS("failed", "FedaPay refuse : " + errText(c.data))) });
+    const o = one(c.data, "payout") || (c.data && Array.isArray(c.data["v1/payouts"]) ? c.data["v1/payouts"][0] : null), fid = o && o.id != null ? String(o.id) : null;
+    if (c.status >= 300 || !fid) return res.status(202).json({ payout: pubP(await setS("unknown", "création incertaine : vérifiez chez FedaPay, aucun renvoi automatique")) });
+    let s2; try { s2 = await fp(k.env, secret, "PUT", "/payouts/start", [{ id: Number(fid) }]); } catch (e) { s2 = { status: 599 }; }
+    if (s2.status >= 400 && s2.status < 500) return res.status(502).json({ payout: pubP(await setS("failed", "démarrage refusé : " + errText(s2.data), fid)) });
+    res.status(201).json({ payout: pubP(await setS(s2.status >= 300 ? "unknown" : "started", s2.status >= 300 ? "démarrage incertain : le statut sera relu" : null, fid)) }); }
+  catch (e) { console.error("PF_PAYOUT", e.message); res.status(500).json({ error: "Erreur." }); }
+});
+router.get("/v1/payouts/:id", keyAuth, async (req, res) => {
+  try { if (!UUID.test(req.params.id)) return res.status(400).json({ error: "Identifiant invalide." });
+    const r = await sql()`SELECT * FROM pf_payouts WHERE id = ${req.params.id}::uuid AND merchant_id = ${req.biz.uid}::uuid AND mode = ${req.biz.mode}`;
+    if (!r.length) return res.status(404).json({ error: "Envoi introuvable." }); res.json({ payout: pubP(await refreshP(r[0])) }); }
+  catch (e) { console.error("PF_PGET", e.message); res.status(500).json({ error: "Erreur." }); }
 });
 // FedaPay prévient : on ne se fie PAS au contenu reçu, on relit la transaction chez FedaPay avec la clé du marchand.
 router.post("/hook/:token", async (req, res) => {

@@ -18,7 +18,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid 
 @media(max-width:820px){.wrap{grid-template-columns:1fr}aside{display:none}}
 </style></head><body>
 <div class="top"><a class="l" href="/">OMNIPAY</a><span style="color:var(--mut)">Documentation</span></div>
-<div class="wrap"><aside><a href="#intro">Introduction</a><a href="#auth">Authentification</a><a href="#connect">Connecter FedaPay</a><a href="#create">Créer un paiement</a><a href="#get">Consulter un paiement</a><a href="#sandbox">Sandbox</a><a href="#webhooks">Webhooks</a><a href="#errors">Erreurs</a></aside>
+<div class="wrap"><aside><a href="#intro">Introduction</a><a href="#auth">Authentification</a><a href="#connect">Connecter FedaPay</a><a href="#create">Créer un paiement</a><a href="#get">Consulter un paiement</a><a href="#sandbox">Sandbox</a><a href="#payouts">Envoyer de l'argent</a><a href="#webhooks">Webhooks</a><a href="#errors">Erreurs</a></aside>
 <main>
 <h1 id="intro">API OMNIPAY</h1>
 <p>Encaissez en Mobile Money (MTN, Moov, Celtiis) au Bénin. Les paiements passent par <strong>votre compte FedaPay</strong> : l'argent du client arrive chez vous. OMNIPAY crée la transaction, suit son statut et vous prévient ; il ne crédite aucun solde OMNIPAY pour ces paiements.</p>
@@ -61,6 +61,11 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid 
 <p>Avec une clé <code>omp_test_</code>, créez un paiement puis simulez son issue :</p>
 <p><span class="m">POST</span><code>/v1/charges/:id/simulate</code> &nbsp;<code>{ "outcome": "paid" }</code> ou <code>"failed"</code></p>
 <p>Votre webhook est déclenché comme en réel : vous pouvez tester toute votre intégration sans argent.</p>
+
+<h2 id="payouts">Envoyer de l'argent</h2>
+<p><span class="m">POST</span><code>/v1/payouts</code> — paie un numéro Mobile Money <strong>depuis votre compte FedaPay</strong> (les retraits doivent y être activés). Clé <code>omp_live_</code> requise pour un vrai envoi ; avec <code>omp_test_</code> rien n'est envoyé.</p>
+<table><tr><th>Champ</th><th>Description</th></tr><tr><td><code>amount</code></td><td>100 à 100 000 FCFA (plafond réglable).</td></tr><tr><td><code>operator</code></td><td><code>mtn</code>, <code>moov</code> ou <code>celtiis</code>.</td></tr><tr><td><code>phone</code></td><td>Numéro du bénéficiaire.</td></tr><tr><td><code>reference</code></td><td><strong>Obligatoire et unique</strong> : rejouer la requête renvoie le même envoi, jamais un second paiement.</td></tr></table>
+<p>Statuts : <code>started</code>, <code>sent</code>, <code>failed</code>, ou <code>unknown</code> (réponse incertaine de FedaPay : vérifiez chez FedaPay, OMNIPAY ne renvoie jamais seul). Suivi : <span class="m">GET</span><code>/v1/payouts/:id</code>. Événements webhook : <code>payout.sent</code>, <code>payout.failed</code>.</p>
 
 <h2 id="webhooks">Webhooks</h2>
 <p>Définissez votre URL (https) dans Business → Réglages. Événements : <code>charge.paid</code>, <code>charge.failed</code>. Chaque envoi contient l'en-tête :</p>
