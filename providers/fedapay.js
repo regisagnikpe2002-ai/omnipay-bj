@@ -102,7 +102,7 @@ async function collect({ ref, operator, phone, amount, name }) {
   try {
     const c = await call("POST", "/transactions", { description: "Dépôt OMNIPAY", amount: Math.round(Number(amount)), currency: { iso: "XOF" }, merchant_reference: String(ref),
       customer: { firstname: (name && name.f) || "Client", lastname: (name && name.l) || "OMNIPAY", phone_number: { number: num, country: "bj" } } });
-    if (c.status >= 400 && c.status < 500) return { status: "refused", detail: "FedaPay refuse : " + errText(c.data) };
+    if (c.status >= 400 && c.status < 500) { console.error("FEDAPAY_COLLECT_CREATE", c.status, JSON.stringify(c.data).slice(0, 600)); return { status: "refused", detail: "FedaPay refuse : " + errText(c.data) }; }
     const t = one(c.data, "transaction"); id = t && t.id != null ? String(t.id) : null;
     if (c.status >= 500 || !id) return { status: "uncertain", detail: "FedaPay : réponse incertaine à la création." };
     const k = await call("POST", "/transactions/" + encodeURIComponent(id) + "/token");

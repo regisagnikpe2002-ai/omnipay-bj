@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Console OMNIPAY — Vue d'ensemble</title><link rel="icon" href="/icon-96.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F0E6;--g:#0B3D2E;--gold:#E8C87A;--mut:#6B7280}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g)}
+a{color:inherit;text-decoration:none}.side{position:fixed;inset:0 auto 0 0;width:250px;background:var(--g);color:#fff;padding:20px;display:flex;flex-direction:column;gap:6px;z-index:20;transition:transform .2s}
+.logo{font-family:Fraunces,serif;font-size:23px;font-weight:600;display:flex;align-items:center;gap:10px;margin-bottom:14px}.badge{background:var(--gold);color:var(--g);font:700 11px Inter;padding:3px 9px;border-radius:99px}
+.side a.m{padding:12px 14px;border-radius:12px;font-weight:600;color:#cfe3d8}.side a.m.on{background:rgba(255,255,255,.14);color:#fff}
+.help{margin-top:auto;background:rgba(255,255,255,.08);border-radius:14px;padding:14px;font-size:13px}.help b{display:block;margin-bottom:6px}
+.who{margin-top:10px;font-size:13px;color:#cfe3d8}.who b{display:block;color:#fff;font-size:14px}
+.main{margin-left:250px;padding:22px 26px 40px;max-width:1100px}
+.top{display:flex;align-items:center;gap:12px;justify-content:flex-end;margin-bottom:18px}.burger{display:none;border:0;background:var(--g);color:#fff;border-radius:10px;width:42px;height:42px;font-size:20px;margin-right:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:14px;font:700 15px Inter;border:0;cursor:pointer;background:var(--gold);color:var(--g);box-shadow:0 4px 0 #b9a05e}.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.o{background:#fff;color:var(--g);border:2px solid var(--g);box-shadow:none}.btn.ok{background:#dff2e6;color:#1f6b3d;box-shadow:none;cursor:default}
+.av{width:42px;height:42px;border-radius:50%;background:var(--g);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700}
+.card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(11,61,46,.07);margin-bottom:18px}
+h1,h2{font-family:Fraunces,serif;margin:0 0 6px}h1{font-size:27px}h2{font-size:20px}p{margin:0;color:var(--mut);line-height:1.5}
+.bar{height:10px;background:#ece6d6;border-radius:99px;margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--g);border-radius:99px;transition:width 1.2s ease}
+.st{display:flex;gap:14px;align-items:center;padding:16px;border:2px solid #eee8d8;border-radius:14px;margin-top:12px}.st.cur{border-color:var(--gold);background:#fffaf0}.st .n{width:38px;height:38px;border-radius:50%;background:#ece6d6;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}.st.done .n{background:#1f6b3d;color:#fff}.st .t{flex:1}.st .t b{display:block;margin-bottom:2px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}.g3 .card{margin:0}.big{font:600 28px Fraunces,serif;margin:6px 0}small.e{color:var(--mut);font-size:12px}
+.g2{display:grid;grid-template-columns:2fr 1fr;gap:14px}.g2 .card{margin:0}.empty{text-align:center;padding:26px 10px}.empty .ic{font-size:36px}
+.dev{background:var(--g);color:#fff}.dev h2{color:#fff}pre{background:rgba(0,0,0,.25);padding:12px;border-radius:10px;overflow:auto;font:12px/1.55 ui-monospace,monospace;color:#d9efe3;white-space:pre-wrap;word-break:break-all}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee8d8;font-size:14px}
+.foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:24px}.comp{background:#e9f1ec;border:1px solid #c5dccf;border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:600;margin-bottom:16px}
+.modal{position:fixed;inset:0;background:rgba(11,61,46,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}.modal.on{display:flex}.mb{background:#fff;border-radius:20px;padding:24px;max-width:440px;width:100%}
+.mb input{width:100%;font:inherit;padding:13px;border:2px solid #cfc8b0;border-radius:12px;margin:8px 0}.err{color:#a02020;font-weight:600;font-size:14px;margin-top:6px}
+@media(max-width:860px){.side{transform:translateX(-100%)}.side.on{transform:none}.main{margin-left:0;padding:16px}.burger{display:block}.g3,.g2{grid-template-columns:1fr}.st{flex-wrap:wrap}.st .btn{width:100%}}
+</style></head><body>
+<aside class="side" id="side"><div class="logo">OMNIPAY <span class="badge" id="mode">Mode Test</span></div>
+<a class="m on" href="/console">Vue d'ensemble</a><a class="m" href="/app#business">Paiements</a><a class="m" href="/app#business">Liens de paiement</a><a class="m" href="#" onclick="mkKey();return false">Clés API</a><a class="m" href="/docs">Documentation</a>
+<div class="help"><b>Besoin d'aide ?</b>Écrivez à l'équipe.<br><a class="btn" style="margin-top:8px;min-height:38px;font-size:13px" href="https://wa.me/2290191467283" target="_blank" rel="noopener">WhatsApp</a></div>
+<div class="who"><b id="nm">Mon compte</b><span id="em"></span></div></aside>
+<div class="main"><div class="top"><button class="burger" onclick="document.getElementById('side').classList.toggle('on')">☰</button><button class="btn" onclick="newLink()">Créer un lien de paiement +</button><div class="av" id="av">–</div></div>
+<div class="comp">Les fonds vont directement sur votre compte FedaPay. OMNIPAY ne détient pas vos fonds.</div>
+<div class="card"><h1 id="wl">Bienvenue, votre compte est créé 🎉</h1><p>Votre compte OMNIPAY est prêt. Suivez les 3 étapes ci-dessous pour encaisser votre premier paiement. Les fonds vont directement sur votre compte FedaPay.</p>
+<div style="display:flex;justify-content:space-between;margin-top:14px;font-size:13px;font-weight:600"><span id="pct">33 % complété</span><span id="of">1 sur 3</span></div><div class="bar"><i id="pb"></i></div></div>
+<div class="card"><h2>Pour commencer</h2>
+<div class="st done"><div class="n">✓</div><div class="t"><b>Créer votre compte</b><p>Compte créé.</p></div><button class="btn ok">Terminé ✓</button></div>
+<div class="st cur" id="s2"><div class="n">2</div><div class="t"><b>Connecter votre compte FedaPay</b><p>C'est là que vos paiements seront versés. OMNIPAY ne détient pas vos fonds.</p></div><button class="btn" id="b2" onclick="openM()">Connecter FedaPay →</button></div>
+<div class="st" id="s3"><div class="n">3</div><div class="t"><b>Créer votre premier paiement</b><p>Créez un paiement et envoyez le lien à votre client par WhatsApp.</p></div><button class="btn o" onclick="newLink()">Créer un paiement</button></div></div>
+<div class="g3"><div class="card"><p>Total encaissé</p><div class="big" id="s_tot">0 FCFA</div><small class="e">Paiements réussis</small></div><div class="card"><p>Paiements</p><div class="big" id="s_n">0</div><small class="e" id="s_ok">0 réussis</small></div><div class="card"><p>Taux de réussite</p><div class="big" id="s_r">-</div><small class="e">En attente du 1er paiement</small></div></div>
+<div class="g2"><div class="card"><h2>Activité récente</h2><div id="act"><div class="empty"><div class="ic">🧾</div><b>Aucune activité pour le moment</b><p>Votre premier paiement apparaîtra ici.</p><br><button class="btn" onclick="newLink()">Créer votre premier paiement</button></div></div></div>
+<div class="card dev"><h2>Testez votre API</h2><pre>curl -X POST https://www.omnipay-bj.com/api/platform/v1/charges \
+ -H "Authorization: Bearer omp_test_…" \
+ -H "Content-Type: application/json" \
+ -d '{"amount":5000,"reference":"test-1"}'</pre><button class="btn" style="width:100%" onclick="mkKey()">Créer une clé de test</button><div id="kout" style="margin-top:10px;font-size:12.5px;word-break:break-all"></div></div></div>
+<div class="foot">OMNIPAY · RCCM RB/ABC/26 A 142268 | IFU 0202671161075 · Pour les paiements passés par l'API, les fonds sont versés directement sur votre compte FedaPay.</div></div>
+<div class="modal" id="m" onclick="if(event.target===this)this.classList.remove('on')"><div class="mb"><h2>Connecter FedaPay</h2><p>Dans FedaPay : <b>Paramètres → Clés API</b>, copiez votre clé secrète (<code>sk_live_…</code>, ou <code>sk_sandbox_…</code> pour tester). Vos fonds seront versés directement sur votre compte FedaPay ; la clé est stockée chiffrée.</p>
+<input id="sk" type="password" placeholder="sk_live_… ou sk_sandbox_…" autocomplete="off"><div class="err" id="me"></div><button class="btn" style="width:100%;margin-top:8px" onclick="conn()">Connecter</button></div></div>
+<script>
+var T='';try{T=localStorage.getItem('omnipayAccessToken')||''}catch(e){}
+var U={};try{U=JSON.parse(localStorage.getItem('omnipayUser')||'{}')||{}}catch(e){}
+function H(){return{'Content-Type':'application/json',Authorization:'Bearer '+T}}
+var nm=(U.firstName||U.first_name||'').trim();document.getElementById('nm').textContent=((nm+' '+(U.lastName||U.last_name||'')).trim())||'Mon compte';document.getElementById('em').textContent=U.email||'';
+document.getElementById('av').textContent=((nm[0]||'')+((U.lastName||U.last_name||'')[0]||'')).toUpperCase()||'–';
+if(nm)document.getElementById('wl').textContent='Bienvenue '+nm+', votre compte est créé 🎉';
+var connected=false;
+function bar(){var n=1+(connected?1:0)+(window.hasPay?1:0);var p=Math.round(n/3*100);document.getElementById('pct').textContent=p+' % complété';document.getElementById('of').textContent=n+' sur 3';setTimeout(function(){document.getElementById('pb').style.width=p+'%'},150)}
+function openM(){document.getElementById('me').textContent='';document.getElementById('m').classList.add('on')}
+async function conn(){var s=document.getElementById('sk').value.trim(),e=document.getElementById('me');e.textContent='';
+try{var r=await fetch('/api/platform/connection',{method:'POST',headers:H(),body:JSON.stringify({secretKey:s,env:s.indexOf('sk_live_')===0?'live':'sandbox'})});var j=await r.json().catch(function(){return{}});
+if(r.ok){document.getElementById('m').classList.remove('on');document.getElementById('sk').value='';load()}else e.textContent=j.error||'Connexion impossible.'}catch(x){e.textContent='Réseau indisponible.'}}
+async function mkKey(){var o=document.getElementById('kout');try{var r=await fetch('/api/business/keys',{method:'POST',headers:H(),body:JSON.stringify({mode:'test',name:'Clé de test'})});var j=await r.json();o.innerHTML=r.ok?'<b>Copiez-la maintenant (affichée une seule fois) :</b><br>'+j.key:(j.error||'Erreur')}catch(e){o.textContent='Réseau indisponible.'}}
+async function newLink(){if(!connected){openM();return}var a=prompt('Montant en FCFA (minimum 100) :');if(!a)return;
+try{var r=await fetch('/api/platform/charges',{method:'POST',headers:H(),body:JSON.stringify({amount:Number(a),description:'Paiement'})});var j=await r.json();if(r.ok)load();alert(r.ok?(j.charge&&j.charge.paymentUrl?'Lien de paiement à envoyer à votre client :\n'+j.charge.paymentUrl:'Paiement test créé (aucun argent).'):(j.error||'Erreur'))}catch(e){alert('Réseau indisponible.')}}
+async function load(){if(!T){location.href='/app';return}
+try{var r=await fetch('/api/platform/connection',{headers:H()});if(r.status===401){location.href='/app';return}var j=await r.json();connected=!!j.connected;
+document.getElementById('mode').textContent=connected&&j.env==='live'?'Mode Réel':'Mode Test';
+var b=document.getElementById('b2'),s2=document.getElementById('s2');if(connected){s2.className='st done';s2.querySelector('.n').textContent='✓';b.className='btn ok';b.textContent='Connecté ✓';b.onclick=null;document.getElementById('s3').className='st cur'}
+var c=await (await fetch('/api/platform/charges',{headers:H()})).json(),l=c.charges||[];window.hasPay=l.length>0;
+var paid=l.filter(function(x){return x.status==='paid'&&x.mode==='live'});document.getElementById('s_n').textContent=l.length;document.getElementById('s_ok').textContent=l.filter(function(x){return x.status==='paid'}).length+' réussis';
+document.getElementById('s_tot').textContent=paid.reduce(function(a,x){return a+x.amount},0).toLocaleString('fr-FR')+' FCFA';if(l.length)document.getElementById('s_r').textContent=Math.round(l.filter(function(x){return x.status==='paid'}).length/l.length*100)+' %';
+if(l.length)document.getElementById('act').innerHTML=l.slice(0,8).map(function(x){return '<div class="row"><span>'+(x.description||x.reference||'Paiement')+' <small class="e">'+(x.mode==='test'?'test':'')+'</small></span><b>'+x.amount.toLocaleString('fr-FR')+' F · '+({paid:'payé',failed:'échoué',pending:'en attente'}[x.status]||x.status)+'</b></div>'}).join('')}catch(e){}
+bar()}
+load();
+</script></body></html>

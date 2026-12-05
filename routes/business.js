@@ -154,7 +154,7 @@ router.post("/settings", requireAuth, async (req, res) => {
 });
 router.post("/keys", requireAuth, async (req, res) => {
   try { await ensure(); const uid = req.user.userId, mode = (req.body || {}).mode === "live" ? "live" : "test", name = clean((req.body || {}).name, 40) || "Ma clé";
-    if (mode === "live" && !(await proActive(uid))) return res.status(403).json({ error: "L'abonnement Pro est requis pour une clé en mode réel. Les clés de test sont gratuites." });
+    if (mode === "live" && !(await proActive(uid)) && !(await sql()`SELECT 1 FROM pf_connections WHERE user_id = ${uid}::uuid`.catch(() => [])).length) return res.status(403).json({ error: "Connectez d'abord votre compte FedaPay (ou prenez l'abonnement Pro) pour créer une clé réelle. Les clés de test sont gratuites." });
     const [n] = await sql()`SELECT count(*)::int AS n FROM biz_keys WHERE user_id = ${uid}::uuid AND revoked = false`; if (n.n >= 10) return res.status(400).json({ error: "10 clés maximum." });
     const secret = "omp_" + mode + "_" + crypto.randomBytes(16).toString("hex");
     await sql()`INSERT INTO biz_keys (user_id, name, mode, prefix, secret_hash) VALUES (${uid}::uuid, ${name}, ${mode}, ${secret.slice(0, 14) + "…"}, ${sha(secret)})`;

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMNISHOP — Vends et achète en Mobile Money</title>
+<meta name="description" content="La place de marché des entrepreneurs du Bénin. Paiement MTN, Moov, Celtiis.">
+<link rel="icon" href="/icon-96.png"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#12372a;--g2:#0a2219;--gold:#e8c068;--bg:#fbfaf6;--ink:#17221d;--mut:#55605a;--line:#e3dfd2}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.w{max-width:1040px;margin:0 auto;padding:0 16px}a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}header .w{display:flex;gap:12px;align-items:center;height:62px}
+.logo{font-family:Fraunces,serif;font-weight:600;font-size:21px;color:var(--g)}.logo b{color:#b8902f}
+.search{flex:1;display:flex}.search input{flex:1;font:inherit;padding:11px 14px;border:2px solid var(--g);border-right:0;border-radius:12px 0 0 12px;min-width:0}.search button{border:0;background:var(--g);color:var(--gold);font-weight:700;padding:0 16px;border-radius:0 12px 12px 0;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:14px;font-weight:700;border:0;cursor:pointer;font:inherit;font-weight:700}
+.bp{background:var(--g);color:#fbfaf6;box-shadow:0 4px 0 var(--g2)}.bg{background:var(--gold);color:var(--g);box-shadow:0 4px 0 #b8902f}
+.hero{background:var(--g);color:#eaf3ee;padding:34px 0}.hero h1{font-family:Fraunces,serif;font-size:clamp(28px,5vw,42px);margin:0 0 10px;color:#fff}.hero p{margin:0 0 18px;max-width:560px;color:#cfe3d8}
+.cats{display:flex;gap:10px;overflow:auto;padding:16px 0}.cat{white-space:nowrap;padding:10px 16px;border:2px solid var(--line);background:#fff;border-radius:99px;font-weight:600;font-size:14px;cursor:pointer}.cat.on{border-color:var(--g);background:var(--g);color:var(--gold)}
+h2{font-family:Fraunces,serif;color:var(--g);margin:26px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.p{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;position:relative}
+.ph{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:54px;background:#f1efe5}.pb{padding:12px}.pb h3{margin:0 0 4px;font-size:15px}.pb small{color:var(--mut)}.pr{font-weight:700;color:var(--g);margin:6px 0 10px}
+.tag{position:absolute;top:10px;left:10px;background:var(--gold);color:var(--g);font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px}
+.ex{font-size:12px;color:var(--mut);margin:-6px 0 12px}
+.earn{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}.card h3{margin:0 0 6px}.card p{margin:0 0 12px;color:var(--mut);font-size:14.5px}.price{font-family:Fraunces,serif;font-size:26px;color:var(--g)}
+.sell{background:var(--gold);border-radius:22px;padding:26px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:30px 0}
+.modal{position:fixed;inset:0;background:rgba(10,34,25,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}.modal.on{display:flex}.mb{background:#fff;border-radius:20px;padding:24px;max-width:420px;width:100%}
+.mb input{width:100%;font:inherit;padding:13px;border:2px solid #cfc8b0;border-radius:12px;margin:6px 0 12px}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-size:13.5px;margin-top:30px}
+@media(max-width:820px){.grid{grid-template-columns:repeat(2,1fr)}.earn{grid-template-columns:1fr}.logo{font-size:18px}}
+</style></head><body>
+<header><div class="w"><a class="logo" href="/omnishop">OMNI<b>SHOP</b></a><form class="search" onsubmit="return false"><input id="q" placeholder="Rechercher un produit…" oninput="draw()"><button>Chercher</button></form><a class="btn bg" href="#vendre" style="min-height:40px;padding:0 14px">Vendre</a></div></header>
+<div class="hero"><div class="w"><h1>Vends et achète en Mobile Money.</h1><p>La place de marché des entrepreneurs du Bénin. Chaque vendeur est payé directement sur son compte, par MTN, Moov ou Celtiis.</p><a class="btn bg" href="#vendre">Ouvrir ma boutique</a></div></div>
+<div class="w">
+<div class="cats" id="cats"></div>
+<h2>À la une</h2><p class="ex">Produits d'exemple pour la maquette : les vrais produits viendront des vendeurs inscrits.</p>
+<div class="grid" id="grid"></div>
+
+<h2 id="vendre">Vendeurs : faites-vous voir</h2>
+<div class="earn">
+<div class="card"><h3>⭐ À la une</h3><p>Votre produit en haut de l'accueil et de sa catégorie.</p><div class="price">50 F <small style="font-size:14px;color:var(--mut)">/ jour</small></div><br><button class="btn bp" onclick="boost('À la une · 50 F/jour')">Mettre en avant</button></div>
+<div class="card"><h3>🏪 Boutique Pro</h3><p>Page à votre nom, lien à partager, QR code, statistiques de visites.</p><div class="price">1 000 F <small style="font-size:14px;color:var(--mut)">/ mois</small></div><br><button class="btn bp" onclick="boost('Boutique Pro · 1 000 F/mois')">Passer Pro</button></div>
+<div class="card"><h3>📣 Bannière publicitaire</h3><p>Votre pub en haut de page, pour une marque ou un événement.</p><div class="price">500 F <small style="font-size:14px;color:var(--mut)">/ jour</small></div><br><button class="btn bp" onclick="boost('Bannière · 500 F/jour')">Réserver</button></div>
+</div>
+<div class="sell"><div><strong style="font-size:19px">Ouvrez votre boutique gratuitement</strong><div style="color:#3d3516">Vous ne payez rien pour publier. Vous êtes payé directement par vos clients.</div></div><button class="btn bp" onclick="boost('Ouverture de boutique')">Je m'inscris</button></div>
+<p class="ex">Tarifs prévus pour le lancement, susceptibles de changer avant l'ouverture.</p>
+</div>
+<footer><div class="w">OMNISHOP · propulsé par <a href="/" style="color:var(--g);font-weight:600">OMNIPAY</a> · Établissement béninois, Abomey-Calavi · <a href="/partenaires">Contact</a></div></footer>
+<div class="modal" id="m" onclick="if(event.target===this)this.classList.remove('on')"><div class="mb"><h3 id="mt" style="margin:0 0 6px;font-family:Fraunces,serif;color:var(--g)"></h3><p style="color:var(--mut);margin:0 0 10px;font-size:14px">Laissez votre contact : nous vous prévenons dès l'ouverture.</p>
+<form id="f"><input name="nom" placeholder="Votre nom" required maxlength="80"><input name="tel" placeholder="Téléphone / WhatsApp" required maxlength="30"><input name="email" type="email" placeholder="E-mail" required maxlength="120"><input name="ville" placeholder="Ville" required maxlength="80"><input name="entreprise" placeholder="Nom de votre boutique" required maxlength="80">
+<label style="font-size:13px"><input type="checkbox" name="consent" style="width:auto;margin:0 6px 0 0" required>J'accepte d'être recontacté.</label><input type="text" name="website" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off">
+<button class="btn bp" style="width:100%;margin-top:10px">Envoyer</button><div id="r" style="margin-top:10px;font-weight:600"></div></form></div></div>
+<script>
+var C=['Tout','Mode','Alimentation','Électronique','Beauté','Services'],cur='Tout';
+var P=[['👗','Robe pagne wax','Mode',8500,'Nouveau'],['👟','Baskets homme','Mode',12000,''],['🥭','Mangues (caisse)','Alimentation',3000,''],['🌶️','Piment & épices','Alimentation',1500,''],['📱','Coque téléphone','Électronique',2000,''],['🎧','Écouteurs sans fil','Électronique',6500,'Promo'],['🧴','Beurre de karité','Beauté',2500,''],['✂️','Coiffure à domicile','Services',5000,'']];
+function draw(){var q=(document.getElementById('q').value||'').toLowerCase();document.getElementById('cats').innerHTML=C.map(function(c){return '<button class="cat'+(c===cur?' on':'')+'" onclick="cur=\''+c+'\';draw()">'+c+'</button>'}).join('');
+document.getElementById('grid').innerHTML=P.filter(function(p){return(cur==='Tout'||p[2]===cur)&&p[1].toLowerCase().indexOf(q)>-1}).map(function(p){return '<div class="p">'+(p[4]?'<span class="tag">'+p[4]+'</span>':'')+'<div class="ph">'+p[0]+'</div><div class="pb"><h3>'+p[1]+'</h3><small>'+p[2]+' · exemple</small><div class="pr">'+p[3].toLocaleString('fr-FR')+' F</div><button class="btn bp" style="width:100%;min-height:40px" onclick="boost(\'Achat : '+p[1]+' (bientôt)\')">Acheter</button></div></div>'}).join('')||'<p>Aucun résultat.</p>'}
+function boost(t){document.getElementById('mt').textContent=t;document.getElementById('r').textContent='';document.getElementById('m').classList.add('on')}
+document.getElementById('f').addEventListener('submit',async function(e){e.preventDefault();var f=e.target,d=Object.fromEntries(new FormData(f).entries());d.type='Commerçant';d.consent=!!f.consent.checked;d.message='OMNISHOP : '+document.getElementById('mt').textContent;
+var r=document.getElementById('r');try{var x=await fetch('/api/partner-lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});var j=await x.json().catch(function(){return{}});r.textContent=x.ok?'Merci, c\'est noté !':(j.error||'Envoi impossible.');if(x.ok)f.reset()}catch(_){r.textContent='Réseau indisponible.'}});
+draw();
+</script></body></html>

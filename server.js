@@ -94,6 +94,8 @@ app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "public", appUse ? "index.html" : "developers.html"));
 });
 app.get("/app", (req, res) => { res.set("Cache-Control", "no-cache"); res.sendFile(path.join(__dirname, "public", "index.html")); });
+app.get(["/omnishop", "/shop"], (req, res) => { res.set("Cache-Control", "no-cache"); res.sendFile(path.join(__dirname, "public", "omnishop.html")); });
+app.get(["/console", "/dashboard-pro"], (req, res) => { res.set("Cache-Control", "no-cache"); res.sendFile(path.join(__dirname, "public", "console.html")); });
 app.get(["/docs", "/documentation"], (req, res) => { res.set("Cache-Control", "no-cache"); res.sendFile(path.join(__dirname, "public", "docs.html")); });
 
 

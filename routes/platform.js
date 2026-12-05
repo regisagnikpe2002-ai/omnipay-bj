@@ -107,7 +107,7 @@ async function keyAuth(req, res, next) {
     req.biz = { uid: r[0].user_id, mode: r[0].mode }; next(); }
   catch (e) { console.error("PF_AUTH", e.message); res.status(500).json({ error: "Erreur." }); }
 }
-router.post("/v1/charges", keyAuth, async (req, res) => {
+const createH = async (req, res) => {
   try { const b = req.body || {}, amount = Math.floor(Number(b.amount)), ref = b.reference ? clean(b.reference, 60) : null, desc = clean(b.description, 120) || null, q = sql();
     if (!Number.isFinite(amount) || amount < 100 || amount > 1000000) return res.status(400).json({ error: "amount : entier entre 100 et 1 000 000 (FCFA)." });
     if (ref) { const ex = await q`SELECT * FROM pf_charges WHERE merchant_id = ${req.biz.uid}::uuid AND mode = ${req.biz.mode} AND reference = ${ref}`; if (ex.length) return res.status(200).json({ charge: pub(await refresh(ex[0])) }); }
@@ -126,7 +126,10 @@ router.post("/v1/charges", keyAuth, async (req, res) => {
     const r = await q`INSERT INTO pf_charges (merchant_id, mode, amount, description, reference, fedapay_id, payment_url) VALUES (${req.biz.uid}::uuid, 'live', ${amount}, ${desc}, ${ref}, ${String(tx.id)}, ${url}) RETURNING *`;
     res.status(201).json({ charge: pub(r[0]) }); }
   catch (e) { console.error("PF_CREATE", e.message); res.status(500).json({ error: "Erreur." }); }
-});
+};
+router.post("/v1/charges", keyAuth, createH);
+// Depuis la console (session) : mode réel si FedaPay est connecté, sinon test.
+router.post("/charges", requireAuth, async (req, res) => { try { await ensure(); req.biz = { uid: req.user.userId, mode: (await conn(req.user.userId)) ? "live" : "test" }; return createH(req, res); } catch (e) { console.error("PF_SESS", e.message); res.status(500).json({ error: "Erreur." }); } });
 router.get("/v1/charges/:id", keyAuth, async (req, res) => {
   try { if (!UUID.test(req.params.id)) return res.status(400).json({ error: "Identifiant invalide." });
     const r = await sql()`SELECT * FROM pf_charges WHERE id = ${req.params.id}::uuid AND merchant_id = ${req.biz.uid}::uuid AND mode = ${req.biz.mode}`;
