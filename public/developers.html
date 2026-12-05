@@ -53,25 +53,14 @@ curl -X POST https://www.omnipay-bj.com/api/platform/v1/charges \
   "amount": 5000, "currency": "XOF" } }</pre>
 </div>
 
-<section id="produits"><div class="w"><h2>Ce que vous obtenez</h2><p class="sub">Des briques simples, dans l'ordre où un développeur en a besoin.</p>
-<div class="grid">
-<div class="card"><div class="ic">API</div><h3>API REST</h3><p>Créez un paiement, suivez son statut. Clés <code>omp_test_</code> et <code>omp_live_</code>, réponses JSON, références idempotentes.</p></div>
-<div class="card"><div class="ic">↗</div><h3>Liens de paiement</h3><p>Chaque paiement renvoie une page de paiement hébergée à envoyer par WhatsApp, SMS ou e-mail.</p></div>
-<div class="card"><div class="ic">▷</div><h3>Sandbox</h3><p>Testez tout le parcours sans argent réel : simulez un paiement réussi ou échoué en une requête.</p></div>
-<div class="card"><div class="ic">⚑</div><h3>Webhooks signés</h3><p>Recevez <code>charge.paid</code> / <code>charge.failed</code> avec une signature HMAC-SHA256 à vérifier côté serveur.</p></div>
-<div class="card"><div class="ic">◎</div><h3>Direct au commerçant</h3><p>Vous connectez votre compte FedaPay : l'argent du client arrive chez vous, pas chez OMNIPAY.</p></div>
-<div class="card"><div class="ic">≡</div><h3>Tableau de bord</h3><p>Clés, paiements et connexion FedaPay au même endroit.</p></div>
-</div></div></section>
+<section id="produits"><div class="w"><h2>L'essentiel</h2><p class="sub">MTN MoMo, Moov Money et Celtiis, via votre compte FedaPay.</p>
+<div class="grid"><div class="card"><div class="ic">API</div><h3>API simple</h3><p>Créez un paiement, suivez son statut. Clés de test et réelles.</p></div><div class="card"><div class="ic">▷</div><h3>Sandbox</h3><p>Testez sans argent réel avant de passer en réel.</p></div><div class="card"><div class="ic">⚑</div><h3>Webhooks signés</h3><p>Soyez prévenu à chaque paiement, signature à vérifier.</p></div></div></div></section>
 
-<section><div class="w"><h2>Mise en route en 4 étapes</h2><p class="sub">Comptez quelques minutes pour le premier paiement test.</p>
-<div class="steps"><div><strong>Créez un compte</strong> OMNIPAY et générez une clé <code>omp_test_</code>.</div><div><strong>Testez</strong> avec le sandbox : créez puis simulez un paiement.</div><div><strong>Connectez FedaPay</strong> : collez votre clé secrète, elle est stockée chiffrée.</div><div><strong>Passez en réel</strong> avec une clé <code>omp_live_</code>.</div></div></div></section>
 
 <section id="securite"><div class="w"><div class="box"><h2>Fonds et conformité : ce qui est vrai</h2>
 <ul>
 <li>Pour les paiements passés par cette API, l'argent va <strong>du client au compte FedaPay du commerçant</strong>. OMNIPAY ne crédite aucun solde et ne détient pas ces fonds.</li>
 <li>Le traitement des paiements est assuré par <strong>FedaPay</strong>, prestataire de paiement. OMNIPAY n'est pas une banque et ne prétend pas l'être.</li>
-<li>La clé secrète FedaPay est chiffrée (AES-256-GCM) et n'est jamais renvoyée par l'API.</li>
-<li>OMNIPAY est un établissement béninois (IFU 0202671161075, RCCM RB/ABC/26 A 142268), siège à Abomey-Calavi.</li>
 </ul></div></div></section>
 
 <section id="acces"><div class="w two"><div><h2>Demander l'accès</h2><p class="sub">Dites-nous ce que vous construisez. Nous vous répondons par e-mail.</p>
