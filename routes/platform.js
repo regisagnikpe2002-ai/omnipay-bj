@@ -30,6 +30,7 @@ async function ensure() {
     status varchar(10) NOT NULL DEFAULT 'pending', fedapay_id varchar(30), payment_url text, created_at timestamptz NOT NULL DEFAULT now(), paid_at timestamptz)`;
   await q`CREATE TABLE IF NOT EXISTS pf_payouts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), merchant_id uuid NOT NULL, mode varchar(4) NOT NULL, amount integer NOT NULL, operator varchar(10) NOT NULL, phone varchar(20) NOT NULL,
     reference varchar(60) NOT NULL, description varchar(120), status varchar(10) NOT NULL DEFAULT 'creating', fedapay_id varchar(30), detail varchar(160), created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`;
+  await q`CREATE TABLE IF NOT EXISTS pf_payees (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, name varchar(60) NOT NULL, operator varchar(10) NOT NULL, phone varchar(20) NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`;
   await q`CREATE UNIQUE INDEX IF NOT EXISTS pf_pay_ref ON pf_payouts (merchant_id, mode, reference)`;
   await q`CREATE UNIQUE INDEX IF NOT EXISTS pf_ref ON pf_charges (merchant_id, mode, reference) WHERE reference IS NOT NULL`;
   ready = true;
@@ -163,7 +164,7 @@ async function fireP(merchantId, event, p) {
     const deliver = require("./business")._deliver; for (let n = 1; n <= 3; n++) { const st = await deliver(pr.webhook_url, pr.webhook_secret, event, pubP(p)); if (st === "ok" || String(st).startsWith("refusé")) break; await new Promise((r) => setTimeout(r, n === 1 ? 5000 : 30000)); } }
   catch (e) { console.error("PF_PHOOK", e.message); }
 }
-router.post("/v1/payouts", keyAuth, async (req, res) => {
+const payH = async (req, res) => {
   try { const b = req.body || {}, amount = Math.floor(Number(b.amount)), op = String(b.operator || "").toLowerCase(), ph = String(b.phone || "").replace(/\D/g, "").replace(/^(00)?229/, ""), ref = clean(b.reference, 60), desc = clean(b.description, 120) || null, q = sql();
     const max = Number(process.env.PF_PAYOUT_MAX) > 0 ? Number(process.env.PF_PAYOUT_MAX) : 100000;
     if (!ref) return res.status(400).json({ error: "reference obligatoire (unique) : elle empêche les doubles paiements." });
@@ -186,6 +187,55 @@ router.post("/v1/payouts", keyAuth, async (req, res) => {
     if (s2.status >= 400 && s2.status < 500) return res.status(502).json({ payout: pubP(await setS("failed", "démarrage refusé : " + errText(s2.data), fid)) });
     res.status(201).json({ payout: pubP(await setS(s2.status >= 300 ? "unknown" : "started", s2.status >= 300 ? "démarrage incertain : le statut sera relu" : null, fid)) }); }
   catch (e) { console.error("PF_PAYOUT", e.message); res.status(500).json({ error: "Erreur." }); }
+};
+router.post("/v1/payouts", keyAuth, payH);
+
+// ---------- Console (session) : prestataires, paiement d'un prestataire, statistiques, export ----------
+const curMode = async (uid) => ((await conn(uid)) ? "live" : "test");
+router.get("/payees", requireAuth, async (req, res) => {
+  try { await ensure(); const r = await sql()`SELECT id, name, operator, phone FROM pf_payees WHERE user_id = ${req.user.userId}::uuid ORDER BY created_at DESC LIMIT 200`; res.json({ payees: r }); }
+  catch (e) { console.error("PF_PAYEES", e.message); res.status(500).json({ error: "Erreur." }); }
+});
+router.post("/payees", requireAuth, async (req, res) => {
+  try { await ensure(); const b = req.body || {}, name = clean(b.name, 60), op = String(b.operator || "").toLowerCase(), ph = String(b.phone || "").replace(/\D/g, "").replace(/^(00)?229/, "");
+    if (!name) return res.status(400).json({ error: "Nom obligatoire." }); if (!["mtn", "moov", "celtiis"].includes(op)) return res.status(400).json({ error: "Opérateur : mtn, moov ou celtiis." });
+    if (ph.length < 8 || ph.length > 12) return res.status(400).json({ error: "Numéro invalide (numéro béninois)." });
+    const n = await sql()`SELECT count(*)::int AS n FROM pf_payees WHERE user_id = ${req.user.userId}::uuid`; if (n[0].n >= 200) return res.status(400).json({ error: "200 prestataires maximum." });
+    const r = await sql()`INSERT INTO pf_payees (user_id, name, operator, phone) VALUES (${req.user.userId}::uuid, ${name}, ${op}, ${ph}) RETURNING id, name, operator, phone`; res.status(201).json({ payee: r[0] }); }
+  catch (e) { console.error("PF_PAYEE_ADD", e.message); res.status(500).json({ error: "Erreur." }); }
+});
+router.delete("/payees/:id", requireAuth, async (req, res) => {
+  try { await ensure(); if (!UUID.test(req.params.id)) return res.status(400).json({ error: "Identifiant invalide." }); await sql()`DELETE FROM pf_payees WHERE id = ${req.params.id}::uuid AND user_id = ${req.user.userId}::uuid`; res.json({ ok: true }); }
+  catch (e) { console.error("PF_PAYEE_DEL", e.message); res.status(500).json({ error: "Erreur." }); }
+});
+router.post("/payouts", requireAuth, async (req, res) => {
+  try { await ensure(); const b = req.body || {}; if (!UUID.test(String(b.payeeId || ""))) return res.status(400).json({ error: "Prestataire invalide." });
+    const [pe] = await sql()`SELECT name, operator, phone FROM pf_payees WHERE id = ${b.payeeId}::uuid AND user_id = ${req.user.userId}::uuid`; if (!pe) return res.status(404).json({ error: "Prestataire introuvable." });
+    req.biz = { uid: req.user.userId, mode: await curMode(req.user.userId) };
+    req.body = { amount: b.amount, operator: pe.operator, phone: pe.phone, description: "Paiement " + pe.name, reference: clean(b.reference, 60) || "c-" + crypto.randomBytes(8).toString("hex") };
+    return payH(req, res); }
+  catch (e) { console.error("PF_PSESS", e.message); res.status(500).json({ error: "Erreur." }); }
+});
+router.get("/payouts", requireAuth, async (req, res) => {
+  try { await ensure(); const r = await sql()`SELECT * FROM pf_payouts WHERE merchant_id = ${req.user.userId}::uuid ORDER BY created_at DESC LIMIT 50`; res.json({ payouts: r.map(pubP) }); }
+  catch (e) { console.error("PF_PLIST", e.message); res.status(500).json({ error: "Erreur." }); }
+});
+router.get("/stats", requireAuth, async (req, res) => {
+  try { await ensure(); const days = [1, 7, 30].includes(Number(req.query.days)) ? Number(req.query.days) : 7, uid = req.user.userId, mode = await curMode(uid), q = sql();
+    const i = await q`SELECT to_char(date_trunc('day', paid_at AT TIME ZONE 'Africa/Porto-Novo'), 'YYYY-MM-DD') AS d, sum(amount)::int AS v FROM pf_charges WHERE merchant_id = ${uid}::uuid AND mode = ${mode} AND status = 'paid' AND paid_at > now() - (${days} || ' days')::interval GROUP BY 1`;
+    const o = await q`SELECT to_char(date_trunc('day', created_at AT TIME ZONE 'Africa/Porto-Novo'), 'YYYY-MM-DD') AS d, sum(amount)::int AS v FROM pf_payouts WHERE merchant_id = ${uid}::uuid AND mode = ${mode} AND status IN ('sent','started') AND created_at > now() - (${days} || ' days')::interval GROUP BY 1`;
+    const mi = Object.fromEntries(i.map((x) => [x.d, x.v])), mo = Object.fromEntries(o.map((x) => [x.d, x.v])), series = [];
+    for (let k = Math.max(days, 1) - 1; k >= 0; k--) { const d = new Date(Date.now() + 3600000 - k * 86400000).toISOString().slice(0, 10); series.push({ d, in: mi[d] || 0, out: mo[d] || 0 }); }
+    const tin = series.reduce((a, x) => a + x.in, 0), tout = series.reduce((a, x) => a + x.out, 0); res.json({ mode, days, in: tin, out: tout, net: tin - tout, series }); }
+  catch (e) { console.error("PF_STATS", e.message); res.status(500).json({ error: "Erreur." }); }
+});
+router.get("/export.csv", requireAuth, async (req, res) => {
+  try { await ensure(); const uid = req.user.userId, q = sql(), esc = (v) => { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    const a = await q`SELECT created_at, 'encaissement' AS t, mode, amount, status, reference, description FROM pf_charges WHERE merchant_id = ${uid}::uuid`, b = await q`SELECT created_at, 'envoi' AS t, mode, amount, status, reference, description FROM pf_payouts WHERE merchant_id = ${uid}::uuid`;
+    const rows = [...a, ...b].sort((x, y) => new Date(y.created_at) - new Date(x.created_at));
+    res.set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="omnipay-transactions.csv"' });
+    res.send("\ufeffdate,type,mode,montant_fcfa,statut,reference,description\n" + rows.map((r) => [new Date(r.created_at).toISOString(), r.t, r.mode, r.amount, r.status, r.reference, r.description].map(esc).join(",")).join("\n")); }
+  catch (e) { console.error("PF_CSV", e.message); res.status(500).json({ error: "Erreur." }); }
 });
 router.get("/v1/payouts/:id", keyAuth, async (req, res) => {
   try { if (!UUID.test(req.params.id)) return res.status(400).json({ error: "Identifiant invalide." });
