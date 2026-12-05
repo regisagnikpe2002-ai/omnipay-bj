@@ -365,7 +365,7 @@ body.lg #hero .lg1{display:none}
 <button id="olfab" class="hide" aria-label="OLATOUNDE, assistante OMNIPAY. Touchez pour discuter, glissez pour déplacer."><img src="/olatounde-avatar.svg" alt="OLATOUNDE" onerror="this.style.display='none'"><i class="olon"></i></button><div id="olhint" class="hide">Glissez-moi où vous voulez sur l'écran. Touchez-moi pour discuter.</div>
 <script>
 /* Thème : fond blanc par défaut pour toute la plateforme (le sombre reste un choix). Choix : clair, sombre, Olympe ou automatique (mémorisé sur cet appareil). */
-(function(){var K='omTheme2',mode='light';try{mode=localStorage.getItem(K)||'light'}catch(e){}
+(function(){var K='omTheme3',mode='light';try{mode=localStorage.getItem(K)||'light'}catch(e){}
  function eff(){if(mode==='olympe')return 'light';if(mode==='light'||mode==='dark')return mode;return 'light'}
  function apply(){var t=eff();document.documentElement.setAttribute('data-theme',t);if(mode==='olympe')document.documentElement.setAttribute('data-skin','olympe');else document.documentElement.removeAttribute('data-skin');var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',mode==='olympe'?'#bfe3ff':t==='light'?'#f2f5fb':'#070b14');
   var b=document.getElementById('thm');if(b){b.textContent=mode==='auto'?'🌗':mode==='olympe'?'🏛️':(t==='light'?'☀️':'🌙');b.title='Thème : '+(mode==='auto'?'automatique (jour/nuit)':mode==='olympe'?'Olympe (bleu ciel et blanc)':t==='light'?'clair':'sombre')}}
@@ -5067,6 +5067,15 @@ body.lg .err,body.lg .msg{color:#8a1f1f}
 body.lg [class*=ann],body.lg #ann{background:#fffaf0!important;border-color:#ecd9a0!important;color:#0B3D2E!important}
 body.lg .show,body.lg .eye,body.lg button.tg{background:#0B3D2E!important;color:#fff!important}
 #splash{background:#F5F0E6!important}#splash:before{content:"OMNIPAY";position:absolute;top:42%;left:0;right:0;text-align:center;font:600 44px Fraunces,Georgia,serif;color:#0B3D2E;letter-spacing:1px}#splash:after{content:"";position:absolute;top:calc(42% + 62px);left:50%;width:56px;height:4px;margin-left:-28px;border-radius:9px;background:#E8C87A}#splash span{color:#6B7280!important}
+
+/* Application : décor crème / vert / or (fin du bleu) */
+.dtop{background:linear-gradient(180deg,#0B3D2E,#12503c)!important}
+.cvx{background:linear-gradient(135deg,#0B3D2E 0%,#12503c 60%,#b8902f 130%)!important}
+.cvx,.cvx *{color:#fbfaf6}
+#olhint{background:#0B3D2E!important;color:#fff!important}#olfab{background:#0B3D2E!important;border-color:#E8C87A!important}
+:root[data-theme=light] body{background:#F5F0E6!important}
+:root[data-theme=light]{--bg:#F5F0E6;--card:#ffffff;--card2:#faf7ef;--line:#e3dfd2;--txt:#0B3D2E;--mut:#6B7280;--mint:#0B3D2E;--mint2:#12503c}
+:root[data-theme=light] .pri{background:#E8C87A!important;color:#0B3D2E!important}
 </style>
 <div id="pwa" role="dialog" aria-label="Installer l'application"><img src="/icon-192.png" alt=""><div class="t"><b>Installer OMNIPAY</b><span id="pwa_t">Accès direct depuis votre écran d'accueil, plein écran.</span></div><button class="pri" id="pwa_b" onclick="pwaInstall()">Installer</button><button class="x" onclick="pwaHide(true)" aria-label="Fermer">×</button></div>
 <script>
