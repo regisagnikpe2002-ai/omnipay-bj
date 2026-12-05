@@ -430,7 +430,6 @@ body.lg #hero .lg1{display:none}
       </div>
       <div class="ptn-f">Paiements rapides · Transactions sécurisées</div>
     </div>
-    <figure class="cf"><img src="/img/confiance.jpg" alt="Poignée de main entre partenaires" loading="lazy"><figcaption>Des partenaires de paiement, un service sérieux à votre écoute.</figcaption></figure>
     <div class="uc" aria-label="Ce que vous faites avec OMNIPAY">
       <div class="uc-m">Nous travaillons avec des partenaires de paiement agréés : vos opérations passent par eux.</div>
       <div class="uc-r">
@@ -3541,7 +3540,7 @@ const $=id=>document.getElementById(id);
 const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const S={token:LS.get('omnipayAccessToken'),user:(function(){try{return JSON.parse(LS.get('omnipayUser')||'null')}catch(e){return null}})(),wallet:null,txs:[],challengeId:'',vToken:'',vEmail:''};
 const fmt=n=>new Intl.NumberFormat('fr-FR').format(Math.round(Number(n)||0))+' FCFA';
-function show(id){if(id!=='mk'&&MKT){clearInterval(MKT);MKT=null}if(id!=='vn'&&VNT){clearInterval(VNT);VNT=null}['login','reg','dash','mk','chl','xfer','io','aff','fp','qr','cry','card','olat','lnk','cashs','payq','dep','oc','help','pis','gift','man','ops','rc','rcd','hist','fcf','vn','sim','api','ot','ex','nt','bz','bp','ow','cw','vcs','co','subs','intl','prof','wal'].forEach(s=>$(s).classList.toggle('hide',s!==id));document.body.classList.toggle('lg',id==='login'||id==='reg'||id==='fp');document.body.classList.toggle('inapp',id!=='login'&&id!=='reg'&&id!=='fp');document.querySelectorAll('#bn button[data-n],#sb button[data-n]').forEach(function(b){b.classList.toggle('on',b.dataset.n===id)});window.scrollTo(0,0);if(window.olFab)olFab(id)}
+function show(id){if(id!=='mk'&&MKT){clearInterval(MKT);MKT=null}if(id!=='vn'&&VNT){clearInterval(VNT);VNT=null}['login','reg','dash','mk','chl','xfer','io','aff','fp','qr','cry','card','olat','lnk','cashs','payq','dep','oc','help','pis','gift','man','ops','rc','rcd','hist','fcf','vn','sim','api','ot','ex','nt','bz','bp','ow','cw','vcs','co','subs','intl','prof','wal'].forEach(s=>$(s).classList.toggle('hide',s!==id));document.body.classList.toggle('lg',id==='login'||id==='reg'||id==='fp');document.body.classList.toggle('rg',id==='reg');document.body.classList.toggle('inapp',id!=='login'&&id!=='reg'&&id!=='fp');document.querySelectorAll('#bn button[data-n],#sb button[data-n]').forEach(function(b){b.classList.toggle('on',b.dataset.n===id)});window.scrollTo(0,0);if(window.olFab)olFab(id)}
 function msg(id,t,ok){const e=$(id);e.className='msg '+(ok?'ok':'er');e.textContent=t}
 function toast(t){alert(t)}
 function step(n){['r1','r2','r3'].forEach((r,i)=>$(r).classList.toggle('hide',i+1!==n));['s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('on',i<n))}
@@ -5033,6 +5032,21 @@ html:has(body.lg){background:#050d24}
 .mr li b{font-size:14px;color:#fff}.mr li span{font-size:13px;color:#cfe0ff;line-height:1.4}
 .cf{margin:0 0 16px;border-radius:20px;overflow:hidden;position:relative;border:1px solid #1f3566}.cf img{display:block;width:100%;height:150px;object-fit:cover}
 .cf figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(5,13,36,.9))}
+
+/* Connexion : photo en fond d'écran */
+body.lg:before,:root[data-theme=light] body.lg:before{background:linear-gradient(180deg,rgba(7,19,50,.25) 0,rgba(7,19,50,.55) 45%,rgba(5,13,36,.92) 100%),url(/img/confiance.jpg) center/cover no-repeat;opacity:1}
+body.lg #hero{margin-top:6px}
+body.lg #hero .lg1{display:block;margin:6px auto 12px}
+/* Créer un compte : fond vert et blanc */
+body.rg,html[data-theme=dark] body.rg,:root[data-theme=light] body.rg{background:linear-gradient(160deg,#ffffff 0,#e9f8ef 38%,#b9ebcf 70%,#1f9d62 100%);background-attachment:fixed;color:#0b2a1b;--card:#ffffff;--card2:#f1faf5;--line:#cfe8da;--txt:#0b2a1b;--mut:#4a6a58;--mint:#0f9d5a;--mint2:#0a7d47}
+body.rg:before,:root[data-theme=light] body.rg:before{background:radial-gradient(600px 300px at 85% 0,rgba(31,157,98,.25),transparent 70%),radial-gradient(500px 260px at 0 100%,rgba(255,255,255,.9),transparent 70%);opacity:1}
+body.rg .card,:root[data-theme=light] body.rg .card{background:rgba(255,255,255,.96)!important;border-color:#cfe8da!important;color:#0b2a1b;box-shadow:0 12px 34px rgba(15,100,60,.15)}
+body.rg h1,body.rg .card h1{color:#0b2a1b!important}
+body.rg input{background:#f4fbf7!important;color:#0b2a1b!important;border-color:#b7dcc7!important}
+body.rg .pri,:root[data-theme=light] body.rg .pri{background:#12804c!important;color:#fff!important}
+body.rg #hero .dom,:root[data-theme=light] body.rg #hero .dom{background:#e5f7ef;border-color:#b5e6d0;color:#0a7d47}
+body.rg #hero .dom b,:root[data-theme=light] body.rg #hero .dom b{color:#0b2a1b}
+html:has(body.rg){background:#e9f8ef}
 </style>
 <div id="pwa" role="dialog" aria-label="Installer l'application"><img src="/icon-192.png" alt=""><div class="t"><b>Installer OMNIPAY</b><span id="pwa_t">Accès direct depuis votre écran d'accueil, plein écran.</span></div><button class="pri" id="pwa_b" onclick="pwaInstall()">Installer</button><button class="x" onclick="pwaHide(true)" aria-label="Fermer">×</button></div>
 <script>
