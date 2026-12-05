@@ -39,13 +39,16 @@ h1,h2{font-family:Fraunces,serif;margin:0 0 6px}h1{font-size:27px}h2{font-size:2
 <div class="st done"><div class="n">✓</div><div class="t"><b>Créer votre compte</b><p>Compte créé.</p></div><button class="btn ok">Terminé ✓</button></div>
 <div class="st cur" id="s2"><div class="n">2</div><div class="t"><b>Connecter votre compte FedaPay</b><p>C'est là que vos paiements seront versés. OMNIPAY ne détient pas vos fonds.</p></div><button class="btn" id="b2" onclick="openM()">Connecter FedaPay →</button></div>
 <div class="st" id="s3"><div class="n">3</div><div class="t"><b>Créer votre premier paiement</b><p>Créez un paiement et envoyez le lien à votre client par WhatsApp.</p></div><button class="btn o" onclick="newLink()">Créer un paiement</button></div></div>
-<div class="card" id="sec-stats"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">Suivi</h2><div><button class="chip on" data-d="7" onclick="per(7)">7 jours</button><button class="chip" data-d="30" onclick="per(30)">30 jours</button><button class="chip" onclick="location.href='#x';exp()">Export CSV</button></div></div>
-<svg id="chart" viewBox="0 0 600 170" style="width:100%;margin-top:12px"></svg><small class="e">Barres vertes : encaissements · barres rouges : envois</small></div>
+<div class="card" id="sec-stats"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">Suivi</h2><div><button class="chip" data-d="1" onclick="per(1)">Aujourd'hui</button><button class="chip on" data-d="7" onclick="per(7)">7 jours</button><button class="chip" data-d="30" onclick="per(30)">30 jours</button><button class="chip" onclick="exp()">Excel</button></div></div>
+<svg id="chart" viewBox="0 0 600 170" style="width:100%;margin-top:12px"></svg><small class="e">Courbe verte : encaissements · courbe rouge : envois. Le bouton Excel télécharge tout (ouvrable dans Excel).</small></div>
 <div class="g3"><div class="card"><p>Total encaissé</p><div class="big" id="s_in">0 FCFA</div><small class="e">Sur la période</small></div><div class="card"><p>Total envoyé</p><div class="big" id="s_out">0 FCFA</div><small class="e">Sur la période</small></div><div class="card"><p>Solde net</p><div class="big" id="s_net">0 FCFA</div><small class="e">Encaissé − envoyé</small></div></div>
 <div class="card" id="sec-pay"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Prestataires</h2><button class="btn" style="min-height:40px" onclick="addP()">Ajouter +</button></div>
 <div id="pl"><p style="margin-top:10px">Aucun prestataire. Ajoutez une personne ou un fournisseur à payer en Mobile Money.</p></div></div>
 <div class="card"><h2>Activité récente</h2><div id="act"><div class="empty"><div class="ic">🧾</div><b>Aucune activité pour le moment</b><p>Votre premier paiement apparaîtra ici.</p><br><button class="btn" onclick="newLink()">Créer votre premier paiement</button></div></div></div>
 <div class="foot">OMNIPAY · RCCM RB/ABC/26 A 142268 | IFU 0202671161075 · Pour les paiements passés par l'API, les fonds sont versés directement sur votre compte FedaPay.</div></div>
+<div class="modal" id="im" onclick="if(event.target===this)this.classList.remove('on')"><div class="mb"><h2 id="i_n">Instructions de paiement</h2><div style="background:#f5f0e6;border-radius:12px;padding:14px;margin:10px 0;font-size:14px;line-height:1.8"><span style="color:var(--mut)">Montant à régler</span><br><input id="i_a" type="number" min="100" placeholder="FCFA" style="margin:2px 0 8px" oninput="iUp()"><span style="color:var(--mut)">Numéro Mobile Money</span><br><b id="i_p"></b><br><span style="color:var(--mut)">Référence</span><br><b id="i_r"></b></div>
+<p style="font-size:13px">Ce texte sert à informer votre prestataire. La confirmation automatique n'existe que pour les paiements passés par OMNIPAY (bouton Payer).</p>
+<div style="display:flex;gap:10px;margin-top:12px"><button class="btn o" style="flex:1" onclick="document.getElementById('im').classList.remove('on')">Fermer</button><button class="btn" style="flex:1" onclick="iCopy()">Copier</button></div></div></div>
 <div class="modal" id="m" onclick="if(event.target===this)this.classList.remove('on')"><div class="mb"><h2>Connecter FedaPay</h2><p>Dans FedaPay : <b>Paramètres → Clés API</b>, copiez votre clé secrète (<code>sk_live_…</code>, ou <code>sk_sandbox_…</code> pour tester). Vos fonds seront versés directement sur votre compte FedaPay ; la clé est stockée chiffrée.</p>
 <input id="sk" type="password" placeholder="sk_live_… ou sk_sandbox_…" autocomplete="off"><div class="err" id="me"></div><button class="btn" style="width:100%;margin-top:8px" onclick="conn()">Connecter</button></div></div>
 <script>
@@ -71,19 +74,26 @@ var b=document.getElementById('b2'),s2=document.getElementById('s2');if(connecte
 var c=await (await fetch('/api/platform/charges',{headers:H()})).json(),l=c.charges||[];window.hasPay=l.length>0;
 if(l.length)document.getElementById('act').innerHTML=l.slice(0,8).map(function(x){return '<div class="row"><span>'+(x.description||x.reference||'Paiement')+' <small class="e">'+(x.mode==='test'?'test':'')+'</small></span><b>'+x.amount.toLocaleString('fr-FR')+' F · '+({paid:'payé',failed:'échoué',pending:'en attente'}[x.status]||x.status)+'</b></div>'}).join('')}catch(e){}
 bar()}
-var PER=7;
+var PER=7,PL=[];
 function per(d){PER=d;document.querySelectorAll('.chip[data-d]').forEach(function(c){c.className='chip'+(+c.dataset.d===d?' on':'')});stats()}
 function F(n){return Number(n).toLocaleString('fr-FR')+' FCFA'}
 async function stats(){try{var r=await fetch('/api/platform/stats?days='+PER,{headers:H()});if(!r.ok)return;var j=await r.json();
 document.getElementById('s_in').textContent=F(j.in);document.getElementById('s_out').textContent=F(j.out);document.getElementById('s_net').textContent=F(j.net);
-var mx=Math.max(1,Math.max.apply(null,j.series.map(function(x){return Math.max(x.in,x.out)}))),n=j.series.length,w=600/n,h=130,o='';
-j.series.forEach(function(x,i){var a=Math.round(x.in/mx*h),b=Math.round(x.out/mx*h),bw=Math.max(3,Math.min(18,w/3)),cx=i*w+w/2;
-o+='<rect x="'+(cx-bw-1)+'" y="'+(h-a+5)+'" width="'+bw+'" height="'+a+'" rx="3" fill="#1f6b3d"/><rect x="'+(cx+1)+'" y="'+(h-b+5)+'" width="'+bw+'" height="'+b+'" rx="3" fill="#c0504d"/>';
+var mx=Math.max(1,Math.max.apply(null,j.series.map(function(x){return Math.max(x.in,x.out)}))),n=j.series.length,h=125,o='<line x1="0" y1="135" x2="600" y2="135" stroke="#e3dfd2"/>',pi=[],po=[];
+j.series.forEach(function(x,i){var cx=n===1?300:30+i*(540/(n-1)),a=Math.round(135-x.in/mx*h),b=Math.round(135-x.out/mx*h);pi.push(cx+','+a);po.push(cx+','+b);
 if(n<=7||i%5===0)o+='<text x="'+cx+'" y="160" text-anchor="middle" font-size="10" fill="#6B7280">'+x.d.slice(5)+'</text>'});
-o+='<line x1="0" y1="135" x2="600" y2="135" stroke="#e3dfd2"/>';document.getElementById('chart').innerHTML=o}catch(e){}}
+o+='<polyline points="'+pi.join(' ')+'" fill="none" stroke="#0B3D2E" stroke-width="3" stroke-linejoin="round"/><polyline points="'+po.join(' ')+'" fill="none" stroke="#c0504d" stroke-width="3" stroke-linejoin="round"/>';
+pi.concat([]).forEach(function(c){var q=c.split(',');o+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="#0B3D2E"/>'});po.forEach(function(c){var q=c.split(',');o+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="#c0504d"/>'});
+document.getElementById('chart').innerHTML=o}catch(e){}}
 function exp(){fetch('/api/platform/export.csv',{headers:H()}).then(function(r){return r.blob()}).then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='omnipay-transactions.csv';a.click()})}
-async function payees(){try{var j=await (await fetch('/api/platform/payees',{headers:H()})).json(),l=j.payees||[];if(!l.length)return;
-document.getElementById('pl').innerHTML=l.map(function(p){return '<div class="pr"><div class="nm"><b>'+esc(p.name)+'</b><br><small class="e">'+p.operator.toUpperCase()+' · '+esc(p.phone)+'</small></div><button class="btn" onclick="payP(\''+p.id+'\',\''+esc(p.name)+'\')">Payer</button><button class="x" title="Supprimer" onclick="delP(\''+p.id+'\')">✕</button></div>'}).join('')}catch(e){}}
+async function payees(){try{var j=await (await fetch('/api/platform/payees',{headers:H()})).json(),l=j.payees||[];PL=l;if(!l.length)return;
+document.getElementById('pl').innerHTML=l.map(function(p){return '<div class="pr"><div class="nm"><b>'+esc(p.name)+'</b><br><small class="e">'+p.operator.toUpperCase()+' · '+esc(p.phone)+'</small></div><button class="btn o" onclick="instr(\''+p.id+'\')">Instructions</button><button class="btn" onclick="payP(\''+p.id+'\',\''+esc(p.name)+'\')">Payer</button><button class="x" title="Supprimer" onclick="delP(\''+p.id+'\')">✕</button></div>'}).join('')}catch(e){}}
+var IR='';
+function instr(id){var p=PL.filter(function(x){return x.id===id})[0];if(!p)return;IR='OMNIPAY-'+new Date().getFullYear()+'-'+Math.floor(Math.random()*9000+1000);
+document.getElementById('i_n').textContent='Instructions · '+p.name;document.getElementById('i_a').value='';document.getElementById('i_p').textContent=p.operator.toUpperCase()+' · +229 '+p.phone;document.getElementById('i_r').textContent=IR;window.IP=p;document.getElementById('im').classList.add('on')}
+function iUp(){}
+function iCopy(){var p=window.IP,a=document.getElementById('i_a').value||'…',t='Paiement pour '+p.name+'\nMontant : '+a+' FCFA\n'+p.operator.toUpperCase()+' : +229 '+p.phone+'\nRéférence : '+IR;
+try{navigator.clipboard.writeText(t);alert('Instructions copiées.')}catch(e){prompt('Copiez :',t)}}
 function esc(v){return String(v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 async function addP(){var n=prompt('Nom du prestataire :');if(!n)return;var o=(prompt('Opérateur : mtn, moov ou celtiis')||'').toLowerCase();var t=prompt('Numéro Mobile Money (Bénin, sans +229) :');if(!t)return;
 var r=await fetch('/api/platform/payees',{method:'POST',headers:H(),body:JSON.stringify({name:n,operator:o,phone:t})});var j=await r.json();if(!r.ok)alert(j.error||'Erreur');payees()}
