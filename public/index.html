@@ -430,6 +430,14 @@ body.lg #hero .lg1{display:none}
       </div>
       <div class="ptn-f">Paiements rapides · Transactions sécurisées</div>
     </div>
+    <div class="uc" aria-label="Ce que vous faites avec OMNIPAY">
+      <div class="uc-m">Nous travaillons avec des partenaires de paiement agréés : vos opérations passent par eux.</div>
+      <div class="uc-r">
+        <article style="--a:#fdf0c9;--b:#fbdc8a;--t:#7a3410"><b>IN · Dépôt</b><p>Rechargez votre solde depuis MTN MoMo, Moov Money ou Celtiis Cash. Confirmez sur votre téléphone.</p></article>
+        <article style="--a:#d9f3e6;--b:#a9e3c6;--t:#0b4a33"><b>OUT · Retrait</b><p>Envoyez votre argent vers votre compte Mobile Money en quelques instants.</p></article>
+        <article style="--a:#dbe8fb;--b:#b2cdf5;--t:#12327a"><b>INTO · Transfert</b><p>Envoyez de l'argent à un autre client OMNIPAY, gratuitement et sans attente.</p></article>
+      </div>
+    </div>
     <h1>Connexion</h1><p class="sub">Accédez à votre espace financier.</p>
     <label>Email ou téléphone</label><input id="l_id" autocomplete="username" placeholder="E-mail ou numéro de téléphone">
     <label>Mot de passe</label><input id="l_pw" type="password" autocomplete="current-password">
@@ -5005,6 +5013,10 @@ body.lg .card,:root[data-theme=light] body.lg .card{background:rgba(7,19,50,.80)
 body.lg h1,body.lg .card h1{color:#fff!important}
 body.lg input{background:#0f2148!important;color:#fff!important;border-color:#2a4580!important}
 html:has(body.lg){background:#050d24}
+.uc{margin:0 0 16px}.uc-m{font-size:12.5px;color:#cfe0ff;text-align:center;margin:0 0 10px;line-height:1.4}
+.uc-r{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.uc-r article{flex:0 0 78%;scroll-snap-align:start;background:linear-gradient(160deg,var(--a),var(--b));color:var(--t);border-radius:20px;padding:16px}
+.uc-r b{display:block;font-size:18px;margin-bottom:6px}.uc-r p{margin:0;font-size:14px;line-height:1.45;color:var(--t)}
 </style>
 <div id="pwa" role="dialog" aria-label="Installer l'application"><img src="/icon-192.png" alt=""><div class="t"><b>Installer OMNIPAY</b><span id="pwa_t">Accès direct depuis votre écran d'accueil, plein écran.</span></div><button class="pri" id="pwa_b" onclick="pwaInstall()">Installer</button><button class="x" onclick="pwaHide(true)" aria-label="Fermer">×</button></div>
 <script>
