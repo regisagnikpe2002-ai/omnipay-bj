@@ -151,7 +151,7 @@ router.get("/receipts/:ref", requireAuth, async (req, res) => {
       reference: refOf(t.id), label: LABEL[t.type] || t.type, type: t.type, status: t.status, date: t.created_at,
       amount: t.amount, fee, total: t.type === "deposit" || t.type === "transfer_in" || t.type === "refund" ? t.amount : t.amount + fee,
       balanceAfter: t.balance_after, channel: channelLabel(t.provider), destination: phone, counterparty: cp, note: (t.metadata && t.metadata.note) || null,
-      issuer: "OMNIPAY — ETS OMNIPAY, Abomey-Calavi, Bénin",
+      issuer: "OMNIPAY — ETS OMNIPAY, Bénin",
     });
   } catch (e) { console.error("RC_ONE", e.message); res.status(500).json({ error: "Erreur serveur." }); }
 });

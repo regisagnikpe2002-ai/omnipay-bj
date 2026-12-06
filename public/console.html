@@ -27,6 +27,7 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:13px;colo
 .foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:28px}
 .modal{position:fixed;inset:0;background:rgba(11,61,46,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}.modal.on{display:flex}.mb{background:#fff;border-radius:20px;padding:24px;max-width:440px;width:100%}.mb input{width:100%;font:inherit;padding:13px;border:2px solid #cfc8b0;border-radius:12px;margin:8px 0}.err{color:#a02020;font-weight:600;font-size:14px;margin-top:6px}
 @media(max-width:860px){.side{transform:translateX(-100%)}.side.on{transform:none}.main{margin-left:0;padding:0 16px 30px}.burger{display:block}.g3,.k{grid-template-columns:1fr}.top h1{font-size:22px}.hide-m{display:none}th:nth-child(2),td:nth-child(2){display:none}}
+.rg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:center}.rn{width:84px;height:84px;border-radius:50%;margin:0 auto 6px;background:conic-gradient(#2f8a52 var(--p,0%),#e8e4d6 0);display:flex;align-items:center;justify-content:center;position:relative}.rn:before{content:"";position:absolute;inset:8px;background:#fff;border-radius:50%}.rn b{position:relative;font-size:16px}.rt{font-size:13px;font-weight:600}@media(max-width:860px){.rg{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <aside class="side" id="side"><div class="logo">OMNIPAY<small id="mode">Test</small></div>
 <a class="m on" href="#top">Tableau de bord</a><a class="m" href="#sec-stats">Transactions</a><a class="m" href="#sec-pay">Prestataires</a><a class="m" href="#" onclick="exp();return false">Rapports</a><a class="m" href="#" onclick="newLink();return false">Paiements</a><a class="m" href="#" onclick="openSet();return false">Paramètres</a>
@@ -38,6 +39,8 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:13px;colo
 <div class="sc" id="o2"><div class="n">2</div><b>Ajouter un prestataire</b><small id="o2t">À faire</small><button class="btn o" onclick="addP()">Ajouter</button></div>
 <div class="sc" id="o3"><div class="n">3</div><b>Envoyer votre premier paiement</b><small id="o3t">À faire · Aucun paiement</small><button class="btn o" onclick="newLink()">Créer un paiement</button></div></div>
 
+<div class="bar"><h2>Progression de votre intégration</h2></div>
+<div class="card"><div class="rg" id="rg"></div></div>
 <div class="bar" id="sec-stats"><h2>Suivi des dépenses &amp; encaissements</h2><div><button class="chip" data-d="1" onclick="per(1)">Aujourd'hui</button><button class="chip on" data-d="7" onclick="per(7)">7 jours</button><button class="chip" data-d="30" onclick="per(30)">30 jours</button><button class="chip" onclick="exp()">Excel</button></div></div>
 <div class="card"><svg id="chart" viewBox="0 0 600 170" style="width:100%"></svg><small style="color:var(--mut);font-size:12.5px">Courbe verte : encaissements · courbe rouge : dépenses (envois). Excel : fichier à montrer à votre comptable.</small></div>
 <div class="k"><div class="a"><p>Total encaissé</p><div class="v" id="s_in">0 FCFA</div><small>Sur la période</small></div><div class="b"><p>Total dépenses</p><div class="v" id="s_out">0 FCFA</div><small>Sur la période</small></div><div class="c"><p>Solde net</p><div class="v" id="s_net">0 FCFA</div><small>Encaissé − dépensé</small></div></div>
@@ -97,8 +100,13 @@ var IR='';
 function instr(id){var p=PL.filter(function(x){return x.id===id})[0];if(!p)return;IR='OMNIPAY-'+new Date().getFullYear()+'-'+Math.floor(Math.random()*9000+1000);
 document.getElementById('i_n').textContent='Instructions · '+p.name;document.getElementById('i_a').value='';document.getElementById('i_p').textContent=p.operator.toUpperCase()+' · +229 '+p.phone;document.getElementById('i_r').textContent=IR;window.IP=p;document.getElementById('im').classList.add('on')}
 function iCopy(){var p=window.IP,a=document.getElementById('i_a').value||'…',t='Paiement pour '+p.name+'\nMontant : '+a+' FCFA\n'+p.operator.toUpperCase()+' : +229 '+p.phone+'\nRéférence : '+IR;try{navigator.clipboard.writeText(t);alert('Instructions copiées.')}catch(e){prompt('Copiez :',t)}}
+
+var CH=[];
+function ring(){var t=CH.filter(function(x){return x.mode==='test'&&x.status==='paid'}).length>0,r=CH.filter(function(x){return x.mode==='live'&&x.status==='paid'}).length>0,e=PO.filter(function(x){return x.mode==='live'&&x.status==='sent'}).length>0;
+var L=[['FedaPay connecté',connected],['Paiement test réussi',t],['Paiement réel reçu',r],['Envoi réel effectué',e]],n=L.filter(function(x){return x[1]}).length;L.push(['Intégration globale',n===4,Math.round(n/4*100)]);
+document.getElementById('rg').innerHTML=L.slice(0,4).map(function(x){var p=x[1]?100:0;return '<div><div class="rn" style="--p:'+p+'%"><b>'+(x[1]?'✓':'0%')+'</b></div><div class="rt">'+x[0]+'</div></div>'}).join('')}
 async function load(){if(!T){location.href='/app';return}
 try{var r=await fetch('/api/platform/connection',{headers:H()});if(r.status===401){location.href='/app';return}var j=await r.json();connected=!!j.connected;document.getElementById('mode').textContent=connected&&j.env==='live'?'Réel':'Test'}catch(e){}
-flags();stats();payees()}
+try{CH=(await (await fetch('/api/platform/charges',{headers:H()})).json()).charges||[]}catch(e){}flags();stats();payees().then(ring)}
 load();
 </script></body></html>

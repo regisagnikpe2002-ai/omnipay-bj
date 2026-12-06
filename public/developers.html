@@ -1,88 +1,89 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OMNIPAY — Plateforme de paiement pour développeurs (Bénin)</title>
-<meta name="description" content="API, liens de paiement, sandbox et webhooks signés pour encaisser en Mobile Money au Bénin, directement sur votre compte FedaPay.">
-<link rel="icon" href="/icon-96.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<title>OMNIPAY — Intégrateur de paiement Mobile Money au Bénin</title>
+<meta name="description" content="API d'encaissement et d'envoi Mobile Money, sandbox, webhooks signés. Les fonds vont directement sur votre compte FedaPay.">
+<link rel="icon" href="/icon-96.png"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--g:#12372a;--g2:#0a2219;--gold:#e8c068;--bg:#fbfaf6;--ink:#17221d;--mut:#55605a;--line:#e3dfd2;--code:#0d1f18}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
-a{color:inherit}.w{max-width:1040px;margin:0 auto;padding:0 20px}
-header{position:sticky;top:0;background:rgba(251,250,246,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5}
-header .w{display:flex;align-items:center;gap:18px;height:62px}.logo{font-family:Fraunces,serif;font-weight:600;font-size:21px;color:var(--g);text-decoration:none}
-nav{margin-left:auto;display:flex;gap:18px;align-items:center;font-size:14px;font-weight:600}nav a{text-decoration:none;color:var(--mut)}nav a:hover{color:var(--g)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;font-weight:700;font-size:15px;text-decoration:none;border:0;cursor:pointer}
-.bp{background:var(--g);color:#fbfaf6;box-shadow:0 4px 0 var(--g2)}.bg{background:var(--gold);color:var(--g);box-shadow:0 4px 0 #b8902f}.bs{border:2px solid var(--g);color:var(--g);background:#fff}
-.hero{padding:64px 0 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
-h1{font-family:Fraunces,serif;font-size:clamp(34px,5vw,54px);line-height:1.08;margin:0 0 16px;color:var(--g)}
-.lead{font-size:18px;color:var(--mut);margin:0 0 24px;max-width:520px}.cta{display:flex;gap:12px;flex-wrap:wrap}
-pre{margin:0;background:var(--code);color:#d9efe3;border-radius:16px;padding:18px;overflow:auto;font:13px/1.6 'JetBrains Mono',monospace}
-.k{color:var(--gold)}.c{color:#7fa592}
-section{padding:44px 0}h2{font-family:Fraunces,serif;font-size:30px;margin:0 0 8px;color:var(--g)}.sub{color:var(--mut);margin:0 0 26px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
-.card h3{margin:0 0 6px;font-size:17px}.card p{margin:0;color:var(--mut);font-size:14.5px}.ic{width:40px;height:40px;border-radius:12px;background:var(--g);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:12px}
-.steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.steps div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;font-size:14.5px}.steps div:before{counter-increment:s;content:counter(s);display:flex;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--g);font-weight:700;align-items:center;justify-content:center;margin-bottom:10px}
-.box{background:var(--g);color:#eaf3ee;border-radius:22px;padding:30px}.box h2{color:var(--gold)}.box ul{margin:10px 0 0;padding-left:20px}.box li{margin:6px 0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-form{display:grid;gap:12px}input,select,textarea{font:inherit;padding:14px;border-radius:12px;border:2px solid #cfc8b0;background:#fff;width:100%}textarea{min-height:90px}
-.hp{position:absolute;left:-9999px}.ok{display:none;padding:14px;border-radius:12px;background:#e6f3ea;color:var(--g);font-weight:600}.er{display:none;padding:14px;border-radius:12px;background:#fdeaea;color:#8a1f1f;font-weight:600}
-footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mut);font-size:13.5px}
-@media(max-width:820px){.hero,.two,.grid,.steps{grid-template-columns:1fr}nav a.h{display:none}.hero{padding-top:36px}}
+:root{--g:#0B3D2E;--g2:#06241b;--gold:#E8C87A;--cream:#F5F0E6;--ink:#0B3D2E;--mut:#6B7280;--line:#e3dfd2}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.55}a{color:inherit;text-decoration:none}.w{max-width:1080px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:10;background:rgba(6,36,27,.94);backdrop-filter:blur(8px)}header .w{display:flex;align-items:center;height:64px;gap:18px}
+.logo{font-weight:800;font-size:20px;color:#fff;display:flex;align-items:center;gap:10px}.logo i{width:30px;height:30px;border-radius:9px;background:var(--gold);color:var(--g);font-style:normal;display:flex;align-items:center;justify-content:center;font-weight:800}
+nav{margin-left:auto;display:flex;gap:22px;align-items:center;font-size:14px;font-weight:600;color:#dcebe3}nav a:hover{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:12px;font:700 15px Inter;border:0;cursor:pointer}.bg{background:var(--gold);color:var(--g);box-shadow:0 0 28px rgba(232,200,122,.35)}.bo{border:2px solid rgba(255,255,255,.7);color:#fff}.bp{background:var(--g);color:#fff;box-shadow:0 4px 0 var(--g2)}
+.hero{position:relative;background:radial-gradient(900px 500px at 50% 0,#14604a 0,transparent 70%),linear-gradient(180deg,#06241b,#0B3D2E 70%,#14503c);color:#fff;text-align:center;padding:96px 0 110px;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.7}.hero .w{position:relative}
+h1{font-size:clamp(34px,6vw,64px);line-height:1.08;margin:0 auto 20px;max-width:860px;font-weight:800;letter-spacing:-1px}h1 em{font-style:normal;color:var(--gold)}
+.lead{max-width:640px;margin:0 auto 30px;color:#cfe3d8;font-size:18px}.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+section{padding:64px 0}h2{font-size:clamp(26px,4vw,40px);margin:0 0 10px;text-align:center;font-weight:800;letter-spacing:-.5px}h2 em{font-style:normal;color:#b8902f}.sub{text-align:center;color:var(--mut);margin:0 auto 34px;max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}.card h3{margin:10px 0 6px}.card p{margin:0;color:var(--mut);font-size:14.5px}.ic{width:44px;height:44px;border-radius:12px;background:var(--g);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800}
+.dark{background:linear-gradient(180deg,#06241b,#0B3D2E);color:#fff}.dark h2{color:#fff}.dark h2 em{color:var(--gold)}.dark .sub{color:#b7d0c4}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;position:relative}.steps:before{content:"";position:absolute;left:12%;right:12%;top:30px;height:2px;background:var(--gold);opacity:.6}
+.st{text-align:center;position:relative}.st .n{width:60px;height:60px;border-radius:50%;background:var(--gold);color:var(--g);font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 0 24px rgba(232,200,122,.4)}.st b{display:block;font-size:17px;margin-bottom:6px}.st p{margin:0;color:#b7d0c4;font-size:14px}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}.panel h3{margin:0 0 14px}
+.ph{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mut);margin:14px 0 10px}.chk{display:flex;flex-wrap:wrap;gap:10px 18px}.ck{display:flex;align-items:center;gap:8px;font-size:14px;color:#9aa39d;font-weight:600}.ck i{width:26px;height:26px;border-radius:50%;background:#e8e4d6;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:14px;transition:.3s}.ck.on{color:#2f8a52}.ck.on i{background:#2f8a52}
+.ready{margin-top:18px;padding:14px;border-radius:12px;background:#eaf4ee;border:1px solid #bfdcca;color:#2f8a52;font-weight:700;text-align:center;opacity:.35;transition:.4s}.ready.on{opacity:1}
+.rings{display:grid;grid-template-columns:1fr 1fr;gap:22px 10px;text-align:center}.ring{width:96px;height:96px;border-radius:50%;margin:0 auto 8px;background:conic-gradient(#2f8a52 var(--p,0%),#e8e4d6 0);display:flex;align-items:center;justify-content:center;position:relative;transition:.1s}.ring:before{content:"";position:absolute;inset:9px;background:#fff;border-radius:50%}.ring b{position:relative;font-size:19px}.rl{font-size:13.5px;font-weight:600}.badge{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:3px 12px;border-radius:99px;background:#eaf4ee;color:#2f8a52;opacity:0;transition:.4s}.badge.on{opacity:1}
+.again{display:block;margin:0 auto 22px}
+pre{margin:0;background:#06241b;color:#d9efe3;border-radius:16px;padding:18px;overflow:auto;font:13px/1.6 'JetBrains Mono',monospace;white-space:pre-wrap;word-break:break-word}.k{color:var(--gold)}.c{color:#7fa592}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}form{display:grid;gap:12px}input,select,textarea{font:inherit;padding:14px;border-radius:12px;border:2px solid #cfc8b0;background:#fff;width:100%}textarea{min-height:90px}.hp{position:absolute;left:-9999px}.ok{display:none;padding:14px;border-radius:12px;background:#e6f3ea;font-weight:600}.er{display:none;padding:14px;border-radius:12px;background:#fdeaea;color:#8a1f1f;font-weight:600}
+.box{background:var(--g);color:#eaf3ee;border-radius:22px;padding:30px}.box h2{color:var(--gold);text-align:left}.box ul{margin:10px 0 0;padding-left:20px}.box li{margin:8px 0}
+footer{background:#06241b;color:#b7d0c4;padding:34px 0;font-size:14px}footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}footer a:hover{color:var(--gold)}
+@media(max-width:820px){.grid,.steps,.demo,.two{grid-template-columns:1fr}.steps:before{display:none}nav a.h{display:none}.hero{padding:64px 0 76px}}
 </style></head><body>
-<header><div class="w"><a class="logo" href="/">OMNIPAY</a><nav><a class="h" href="#produits">Produits</a><a class="h" href="/docs">Documentation</a><a class="h" href="#simulation">Simulation</a><a class="h" href="#securite">Fonds &amp; sécurité</a><a href="/app" style="font-weight:700;color:var(--g)">Connexion</a><a class="btn bp" href="#acces" style="min-height:40px;padding:0 16px">Demander l'accès</a></nav></div></header>
-
+<header><div class="w"><a class="logo" href="/"><i>O</i>OMNIPAY</a><nav><a class="h" href="#solution">Solution</a><a class="h" href="#comment">Comment ça marche</a><a class="h" href="#demo">Démo</a><a class="h" href="/docs">Documentation</a><a href="/app">Connexion</a><a class="btn bg" href="#acces" style="min-height:40px;padding:0 18px">Démarrer</a></nav></div></header>
 <main>
-<div class="w hero">
-  <div>
-    <h1>Encaissez en Mobile Money avec quelques lignes de code.</h1>
-    <p class="lead">API, liens de paiement, sandbox et webhooks signés pour le Bénin. Les paiements vont directement sur <strong>votre propre compte FedaPay</strong> : OMNIPAY orchestre, ne détient pas les fonds.</p>
-    <div class="cta"><a class="btn bg" href="#acces">Demander l'accès</a><a class="btn bs" href="/docs">Lire la documentation</a></div>
-  </div>
-<pre><span class="c"># Créer un paiement (clé de test, aucun argent)</span>
-curl -X POST https://www.omnipay-bj.com/api/platform/v1/charges \
-  -H "Authorization: Bearer <span class="k">omp_test_…</span>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "amount": 5000,
-    "description": "Commande #1042",
-    "reference": "cmd-1042"
-  }'
+<div class="hero"><canvas id="net"></canvas><div class="w"><h1>Intégrez OMNIPAY. <em>Encaissez et payez en Mobile Money.</em></h1>
+<p class="lead">Une API de paiement pour les entreprises du Bénin : encaissement, envoi, sandbox et webhooks signés. Les fonds vont directement sur votre compte FedaPay.</p>
+<div class="cta"><a class="btn bg" href="#acces">Démarrer l'intégration</a><a class="btn bo" href="/docs">Lire la documentation</a></div></div></div>
 
-<span class="c"># Réponse</span>
-{ "charge": { "id": "…", "status": "<span class="k">pending</span>",
-  "amount": 5000, "currency": "XOF" } }</pre>
-</div>
+<section id="solution"><div class="w"><h2>Une intégration <em>simple et claire</em></h2><p class="sub">MTN MoMo, Moov Money et Celtiis, via votre compte FedaPay.</p>
+<div class="grid"><div class="card"><div class="ic">↓</div><h3>Encaisser</h3><p>Créez un paiement par API et envoyez le lien à votre client. Statut en temps réel.</p></div><div class="card"><div class="ic">↑</div><h3>Envoyer</h3><p>Payez vos prestataires en Mobile Money depuis votre compte FedaPay, avec une référence anti double paiement.</p></div><div class="card"><div class="ic">⚑</div><h3>Suivre</h3><p>Webhooks signés, tableau de bord, courbes et export Excel pour votre comptable.</p></div></div></div></section>
 
-<section id="produits"><div class="w"><h2>L'essentiel</h2><p class="sub">MTN MoMo, Moov Money et Celtiis, via votre compte FedaPay.</p>
-<div class="grid"><div class="card"><div class="ic">API</div><h3>API simple</h3><p>Créez un paiement, suivez son statut. Clés de test et réelles.</p></div><div class="card"><div class="ic">▷</div><h3>Sandbox</h3><p>Testez sans argent réel avant de passer en réel.</p></div><div class="card"><div class="ic">⚑</div><h3>Webhooks signés</h3><p>Soyez prévenu à chaque paiement, signature à vérifier.</p></div></div></div></section>
+<section id="comment" class="dark"><div class="w"><h2>Du test à la production, <em>étape par étape</em></h2><p class="sub">Un parcours court, avec un mode test sans argent réel.</p>
+<div class="steps"><div class="st"><div class="n">1</div><b>Compte &amp; clé test</b><p>Créez votre compte et générez une clé omp_test_.</p></div><div class="st"><div class="n">2</div><b>Tests sandbox</b><p>Créez et simulez des paiements, recevez vos webhooks.</p></div><div class="st"><div class="n">3</div><b>Connexion FedaPay</b><p>Collez votre clé : elle est stockée chiffrée.</p></div><div class="st"><div class="n">4</div><b>Production</b><p>Passez à une clé omp_live_ et encaissez pour de vrai.</p></div></div></div></section>
 
+<section id="demo"><div class="w"><h2>Voyez votre intégration <em>prendre vie</em></h2><p class="sub">Démonstration animée avec un exemple fictif. Dans votre tableau de bord, la progression reflète votre vrai compte.</p>
+<button class="btn bp again" onclick="runDemo()">▷ Relancer la démo</button>
+<div class="demo"><div class="panel"><h3>Pipeline d'intégration</h3><div class="ph">PHASE PRÉPARATION</div><div class="chk" id="c1"><span class="ck"><i>✓</i>Compte créé</span><span class="ck"><i>✓</i>Clé de test</span></div>
+<div class="ph">PHASE RACCORDEMENT</div><div class="chk" id="c2"><span class="ck"><i>✓</i>Sandbox</span><span class="ck"><i>✓</i>Webhooks</span><span class="ck"><i>✓</i>FedaPay connecté</span><span class="ck"><i>✓</i>Clé réelle</span></div>
+<div class="ready" id="rdy">✨ Votre intégration est prête !</div></div>
+<div class="panel"><h3>Progression des tests</h3><div class="rings"><div><div class="ring" id="r1"><b>0%</b></div><div class="rl">Paiements test</div><span class="badge" id="b1">✓ Validé</span></div><div><div class="ring" id="r2"><b>0%</b></div><div class="rl">Webhooks signés</div><span class="badge" id="b2">✓ Validé</span></div><div><div class="ring" id="r3"><b>0%</b></div><div class="rl">Envois test</div><span class="badge" id="b3">✓ Validé</span></div><div><div class="ring" id="r4"><b>0%</b></div><div class="rl">Intégration globale</div><span class="badge" id="b4">✓ Production</span></div></div></div></div></div></section>
 
 <section id="simulation"><div class="w"><h2>Simulez un paiement</h2><p class="sub">Simulation dans votre navigateur : aucune requête réelle, aucun argent. Elle montre ce que votre serveur reçoit.</p>
 <div class="two"><div class="card"><label style="font-weight:600;font-size:14px">Montant (FCFA)</label><input id="sa" type="number" min="100" value="5000" style="margin:6px 0 12px"><label style="font-weight:600;font-size:14px">Résultat à simuler</label>
 <select id="so" style="margin:6px 0 14px"><option value="paid">Paiement réussi</option><option value="failed">Paiement échoué</option></select><button class="btn bp" style="width:100%" onclick="sim()">Lancer la simulation</button><p id="sn" style="margin-top:10px;font-size:13px;color:var(--mut)">Simulation : les données ci-contre sont fictives.</p></div>
 <pre id="sp" style="min-height:300px;white-space:pre-wrap;word-break:break-word"><span class="c"># Cliquez sur « Lancer la simulation »</span></pre></div></div></section>
-<section id="securite"><div class="w"><div class="box"><h2>Fonds et conformité : ce qui est vrai</h2>
-<ul>
+
+<section id="securite"><div class="w"><div class="box"><h2>Fonds et conformité : ce qui est vrai</h2><ul>
 <li>Pour les paiements passés par cette API, l'argent va <strong>du client au compte FedaPay du commerçant</strong>. OMNIPAY ne crédite aucun solde et ne détient pas ces fonds.</li>
-<li>Le traitement des paiements est assuré par <strong>FedaPay</strong>, prestataire de paiement. OMNIPAY n'est pas une banque et ne prétend pas l'être.</li>
-</ul></div></div></section>
+<li>Le traitement des paiements est assuré par <strong>FedaPay</strong>, prestataire de paiement. OMNIPAY n'est pas une banque.</li>
+<li>OMNIPAY est un établissement béninois (IFU 0202671161075, RCCM RB/ABC/26 A 142268).</li></ul></div></div></section>
 
 <section id="acces"><div class="w two"><div><h2>Demander l'accès</h2><p class="sub">Dites-nous ce que vous construisez. Nous vous répondons par e-mail.</p>
-<p style="color:var(--mut);font-size:14.5px">Contact : regisagnikpe2002@gmail.com · +229 01 91 46 72 83</p></div>
+</div>
 <form id="f"><input name="nom" placeholder="Votre nom" required maxlength="80"><input name="entreprise" placeholder="Projet / entreprise" required maxlength="80"><input name="email" type="email" placeholder="E-mail" required maxlength="120"><input name="tel" placeholder="Téléphone / WhatsApp" required maxlength="30"><input name="ville" placeholder="Ville / pays" required maxlength="80">
 <textarea name="message" required placeholder="Votre cas d'usage (boutique en ligne, application, abonnements…)" maxlength="800"></textarea>
 <input class="hp" name="website" tabindex="-1" autocomplete="off"><label style="font-size:13.5px"><input type="checkbox" name="consent" style="width:auto" required> J'accepte d'être recontacté à propos de ma demande.</label>
 <button class="btn bp" type="submit">Envoyer ma demande</button><div class="ok" id="ok">Merci, votre demande est bien envoyée.</div><div class="er" id="er"></div></form></div></section>
 </main>
-<footer><div class="w">© OMNIPAY — Établissement béninois · Kpossidja, Abomey-Calavi · <a href="/app">Connexion</a> · <a href="/console">Console</a> · <a href="/docs">Documentation</a> · <a href="/partenaires">Partenaires</a></div></footer>
+<footer><div class="w"><span>© 2026 OMNIPAY · Bénin</span><span><a href="/app">Connexion</a> · <a href="/docs">Documentation</a> · <a href="/partenaires">Partenaires</a></span></div></footer>
 <script>
-
+(function(){var c=document.getElementById('net'),x=c.getContext('2d'),P=[],W,H;function rs(){W=c.width=c.offsetWidth;H=c.height=c.offsetHeight;P=[];for(var i=0;i<Math.min(70,W/18);i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25})}
+function f(){x.clearRect(0,0,W,H);P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;x.fillStyle='rgba(232,200,122,.8)';x.beginPath();x.arc(p.x,p.y,1.6,0,7);x.fill()});
+for(var i=0;i<P.length;i++)for(var j=i+1;j<P.length;j++){var d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);if(d<110){x.strokeStyle='rgba(232,200,122,'+(.18*(1-d/110))+')';x.beginPath();x.moveTo(P[i].x,P[i].y);x.lineTo(P[j].x,P[j].y);x.stroke()}}requestAnimationFrame(f)}
+rs();addEventListener('resize',rs);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)f()})();
+var DT=[];function runDemo(){DT.forEach(clearTimeout);DT=[];var cks=document.querySelectorAll('.ck'),rdy=document.getElementById('rdy');cks.forEach(function(k){k.classList.remove('on')});rdy.classList.remove('on');
+for(var i=1;i<=4;i++){var r=document.getElementById('r'+i);r.style.setProperty('--p','0%');r.firstChild.textContent='0%';document.getElementById('b'+i).classList.remove('on')}
+cks.forEach(function(k,i){DT.push(setTimeout(function(){k.classList.add('on')},500+i*550))});DT.push(setTimeout(function(){rdy.classList.add('on')},500+cks.length*550));
+for(var n=1;n<=4;n++)(function(n){var st=300+n*350,v=0,iv;DT.push(setTimeout(function(){iv=setInterval(function(){v+=4;if(v>=100){v=100;clearInterval(iv);document.getElementById('b'+n).classList.add('on')}var r=document.getElementById('r'+n);r.style.setProperty('--p',v+'%');r.firstChild.textContent=v+'%'},30)},st))})(n)}
+setTimeout(runDemo,700);
 function sim(){var a=Math.max(100,Math.floor(Number(document.getElementById('sa').value)||0)),ok=document.getElementById('so').value==='paid',o=document.getElementById('sp'),id='sim_'+Math.random().toString(16).slice(2,10),t=Math.floor(Date.now()/1000);
 var steps=[
 '<span class="c"># 1. Votre serveur crée le paiement (clé de test)</span>\nPOST /api/platform/v1/charges\n{ "amount": '+a+', "reference": "cmd-1042" }\n\n<span class="c"># Réponse</span>\n{ "charge": { "id": "'+id+'", "status": "<span class="k">pending</span>", "amount": '+a+' } }',
 '\n\n<span class="c"># 2. Le client règle sur la page de paiement…</span>',
 '\n\n<span class="c"># 3. Votre webhook reçoit</span>\nOMNIPAY-Signature: t='+t+',v1=<span class="c">(signature simulée)</span>\n{ "event": "<span class="k">'+(ok?'charge.paid':'charge.failed')+'</span>", "data": { "id": "'+id+'", "status": "'+(ok?'paid':'failed')+'", "amount": '+a+' } }'];
 o.innerHTML='';var i=0;(function n(){if(i<steps.length){o.innerHTML+=steps[i++];setTimeout(n,900)}})()}
+
 document.getElementById('f').addEventListener('submit',async function(e){e.preventDefault();var f=e.target,d=Object.fromEntries(new FormData(f).entries());d.type='Développeur';d.consent=!!f.consent.checked;
 var ok=document.getElementById('ok'),er=document.getElementById('er');ok.style.display=er.style.display='none';
 try{var r=await fetch('/api/partner-lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});var j=await r.json().catch(function(){return{}});
